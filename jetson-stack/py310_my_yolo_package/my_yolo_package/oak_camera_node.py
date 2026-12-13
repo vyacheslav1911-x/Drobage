@@ -22,7 +22,7 @@ from ament_index_python.packages import get_package_share_directory
 class OakCameraNode(Node):
     def __init__(self):
         super().__init__("oak_camera_node")
-        cnfg_abs_path = "/Drobage_jazzy_310/src/my_yolo_package/share"
+        cnfg_abs_path = get_package_share_directory("my_yolo_package")
         print(cnfg_abs_path)
         self.get_logger().info("Trying to load calibration file...")
         jsonfile = os.path.join(cnfg_abs_path, "config", "184430101153051300_09_28_25_13_00.json")
@@ -80,12 +80,12 @@ class OakCameraNode(Node):
         self.stereo.initialConfig.postProcessing.spatialFilter.enable = True
 
 
-        self.disparityQueue = self.stereo.disparity.createOutputQueue()
+        # Group RGB, aligned metric depth and disparity at capture time.
         self.maxDisparity = 1
 
         self.sync = self.pipeline.create(dai.node.Sync)
-        self.monoLeftOut.link(self.sync.inputs['self.monoLeft'])
-        self.monoRightOut.link(self.sync.inputs["self.monoRight"])
+        self.stereo.depth.link(self.sync.inputs['metric'])
+        self.stereo.disparity.link(self.sync.inputs["disparity"])
         self.videoQueue.link(self.sync.inputs["self.cam_rgb"])
         self.queue = self.sync.out.createOutputQueue()
 
@@ -94,13 +94,13 @@ class OakCameraNode(Node):
             self.get_logger().info("Connecting to OAK-D Lite...")
             self.pipeline.start()
             self.get_logger().info("OAK-D Lite camera connected")
-            self.disparity = self.disparityQueue.get()
             
+
             messageGroup = self.queue.get()
             rgb_in = messageGroup['self.cam_rgb']
 
             assert isinstance(rgb_in, dai.ImgFrame)
-            assert isinstance(self.disparity, dai.ImgFrame)
+            assert isinstance(messageGroup["metric"], dai.ImgFrame)
    
         except Exception as e:
             self.get_logger().error(f"Failed to connect to OAK-D Lite: {e}")
@@ -111,10 +111,6 @@ class OakCameraNode(Node):
         timer_period = float(1.0 / 10)
         self.timer = self.create_timer(timer_period, self.time_callback)
 #
-        self.rgb_timer = self.create_timer(timer_period, self.publish_rgb_image)
-        self.depth_timer = self.create_timer(timer_period, self.publish_depth_image)
-        self.depth_original_timer = self.create_timer(timer_period, self.publish_depth_original_image)
-        self.caminfo_timer = self.create_timer(timer_period, self.publish_caminfo)
 
         self.recording = True
 #        self.fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -126,8 +122,9 @@ class OakCameraNode(Node):
 
 
     def time_callback(self):
-        depth_in = self.disparityQueue.get() #tryGet()
+
         messageGroup = self.queue.get()  #tryGet()
+        depth_in = messageGroup["disparity"]
         if depth_in is None:
             return
         rgb_in = messageGroup['self.cam_rgb']
@@ -150,24 +147,22 @@ class OakCameraNode(Node):
         normalizedDisparity = ((self.npDisparity / self.maxDisparity) * 255).astype(np.uint8)
         stamp = self.get_clock().now().to_msg()
 
-        disp = self.npDisparity.astype(np.float32) / 34
-        depth_m = np.zeros_like(disp, dtype=np.float32)
-        valid = disp > 0
-        depth_m[valid] = (457.798 * 0.075) / disp[valid]
+        # DepthAI stereo depth is millimetres. Keep metric depth separate from display disparity.
+        depth_m = messageGroup["metric"].getFrame().astype(np.float32) * 0.001
 
         self.ros_image_rgb = self.bridge.cv2_to_imgmsg(rgb_frame, "bgr8")
-        self.ros_image_rgb.header.stamp = self.get_clock().now().to_msg() #rclpy.time.Time(seconds=depth_in.getTimestamp().total_seconds()).to_msg()
+        self.ros_image_rgb.header.stamp = stamp
         self.ros_image_rgb.header.frame_id = "camera_optical_frame"
 
         self.ros_image_depth_original = self.bridge.cv2_to_imgmsg(depth_m) #self.npDisparity*0.15
-        self.ros_image_depth_original.header.stamp = self.get_clock().now().to_msg() #rclpy.time.Time(seconds=depth_in.getTimestamp().total_seconds()).to_msg()
+        self.ros_image_depth_original.header.stamp = stamp
         self.ros_image_depth_original.header.frame_id = "camera_optical_frame"
 
         self.ros_image_depth = self.bridge.cv2_to_imgmsg(normalizedDisparity, "mono8")
-        self.ros_image_depth.header.stamp = self.get_clock().now().to_msg() #rclpy.time.Time(seconds=depth_in.getTimestamp().total_seconds()).to_msg()
+        self.ros_image_depth.header.stamp = stamp
         self.ros_image_depth.header.frame_id = "depth_frame_to_inference"
 
-        self.cam_info.header.stamp = self.get_clock().now().to_msg() #rclpy.time.Time(seconds=depth_in.getTimestamp().total_seconds()).to_msg()
+        self.cam_info.header.stamp = stamp
         self.cam_info.header.frame_id = "camera_optical_frame"
 ###
 
