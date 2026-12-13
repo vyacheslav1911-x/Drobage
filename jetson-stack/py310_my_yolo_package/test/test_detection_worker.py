@@ -52,6 +52,27 @@ class WorkerTest(unittest.TestCase):
         finally:
             worker.close()
 
+    def test_fallback_only_after_gemini_retries_fail(self):
+        primary, fallback = FakeDetector(9, []), FakeDetector(0, ['yolo box'])
+        worker = m.DetectionWorker(primary, 2, 0, fallback=fallback)
+        try:
+            worker.start(3, object())
+            result = self.wait_result(worker)
+            self.assertEqual((result.source, result.result, result.attempts), ('yolo', ['yolo box'], 2))
+            self.assertEqual((primary.calls, fallback.calls), (2, 1))
+        finally:
+            worker.close()
+
+    def test_valid_empty_result_does_not_trigger_fallback(self):
+        primary, fallback = FakeDetector(0, []), FakeDetector(0, ['box'])
+        worker = m.DetectionWorker(primary, 2, 0, fallback=fallback)
+        try:
+            worker.start(1, object())
+            self.assertEqual(self.wait_result(worker).source, 'gemini')
+            self.assertEqual(fallback.calls, 0)
+        finally:
+            worker.close()
+
     def test_errors_are_reported_after_bounded_attempts(self):
         worker = m.DetectionWorker(FakeDetector(9, []), 2, 0)
         try:

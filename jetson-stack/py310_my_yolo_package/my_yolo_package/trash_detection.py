@@ -44,7 +44,7 @@ def normalized_box_to_pixels(box, width, height):
     return result
 
 
-def select_candidate(candidates, width, height, policy="center", distances=None):
+def select_candidate(candidates, width, height, policy="depth", distances=None):
     """Select a target; closest-depth mode never guesses when depth is missing.
 
     distances maps candidate indices to distance in metres. Callers must
@@ -135,3 +135,38 @@ class GeminiDetector:
             raise
         except Exception as exc:
             raise DetectionError("Gemini request failed: " + str(exc)) from exc
+
+
+class YoloFallbackDetector:
+    """Optional YOLO adapter; load only when fallback is explicitly enabled.
+
+    The eventual launch integration must pass the model path, threshold and
+    class IDs appropriate to the deployed robot. This adapter does not bypass
+    depth selection, tracker checks or pre-pick verification.
+    """
+
+    def __init__(self, model_path, confidence=0.4, classes=None, device="cuda"):
+        from ultralytics import YOLO
+        self.model = YOLO(model_path)
+        self.confidence = confidence
+        self.classes = classes
+        self.device = device
+
+    def detect(self, rgb_image):
+        import numpy as np
+        start = time.monotonic()
+        # Ultralytics expects an OpenCV-style BGR array for numpy inputs.
+        image = np.asarray(rgb_image.convert("RGB"))[:, :, ::-1].copy()
+        height, width = image.shape[:2]
+        results = self.model(source=image, device=self.device, conf=self.confidence,
+                             classes=self.classes, verbose=False)
+        candidates = []
+        for item in results[0].boxes:
+            x0, y0, x1, y1 = map(float, item.xyxy[0])
+            box = (max(0, min(width, int(x0))), max(0, min(height, int(y0))),
+                   max(0, min(width, int(x1))), max(0, min(height, int(y1))))
+            if box[2] <= box[0] or box[3] <= box[1]:
+                continue
+            class_id = int(item.cls[0])
+            candidates.append(Candidate(str(self.model.names[class_id]), "yolo", box))
+        return DetectionResult(tuple(candidates), time.monotonic() - start)

@@ -16,13 +16,16 @@ class WorkerResult:
     error: str = ""
     attempts: int = 0
     elapsed_seconds: float = 0.0
+    source: str = ""
 
 
 class DetectionWorker:
-    def __init__(self, detector, max_attempts=3, retry_delay=0.5):
+    def __init__(self, detector, max_attempts=3, retry_delay=0.5, fallback=None):
         if max_attempts < 1 or retry_delay < 0:
             raise ValueError("Invalid retry configuration")
         self.detector = detector
+        # Supplying a fallback is an explicit opt-in by the eventual ROS node.
+        self.fallback = fallback
         self.max_attempts = max_attempts
         self.retry_delay = retry_delay
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="trash-detector")
@@ -42,9 +45,17 @@ class DetectionWorker:
                 result = self.detector.detect(frame)
                 # A valid empty result means no trash; it is not an API failure.
                 return WorkerResult(generation, result=result, attempts=attempt,
-                                    elapsed_seconds=time.monotonic() - start)
+                                    elapsed_seconds=time.monotonic() - start, source="gemini")
             except Exception as exc:
                 if attempt == self.max_attempts:
+                    if self.fallback is not None:
+                        try:
+                            result = self.fallback.detect(frame)
+                            return WorkerResult(generation, result=result, attempts=attempt,
+                                                elapsed_seconds=time.monotonic() - start, source="yolo")
+                        except Exception as fallback_exc:
+                            return WorkerResult(generation, error=f"Gemini: {exc}; YOLO: {fallback_exc}",
+                                                attempts=attempt, elapsed_seconds=time.monotonic() - start)
                     return WorkerResult(generation, error=str(exc), attempts=attempt,
                                         elapsed_seconds=time.monotonic() - start)
                 time.sleep(self.retry_delay)
