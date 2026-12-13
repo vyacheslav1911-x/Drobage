@@ -1,158 +1,1112 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Drobage stack explorer</title><style>
-:root{font-family:system-ui,sans-serif;color:#142838;background:#f4f7f8}*{box-sizing:border-box}body{margin:0}header{background:#102c38;color:#fff;padding:26px max(24px,calc((100vw - 1500px)/2))}h1{margin:0 0 7px;font-size:28px}header p{margin:0;color:#ccdde0;max-width:1000px}main{max-width:1500px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,.7fr);gap:20px}.intro{grid-column:1/-1;background:#e6f1ef;border-left:4px solid #197d6e;padding:12px 16px;line-height:1.55}.whole{grid-column:1/-1;background:white;border:1px solid #d5e0e2;border-radius:12px;padding:20px}.whole h2{margin:0 0 8px;font-size:20px}.diagram-wrap{overflow-x:auto;margin-top:12px;border:1px solid #dce8e7;border-radius:8px;background:#f8fbfb}.diagram{display:block;width:1500px;height:660px}.diagram .box{fill:#fff;stroke:#9cbab8;stroke-width:1.5}.diagram .component{font-size:15px;font-weight:650;fill:#173944}.diagram .sub{font-size:12px;fill:#526e78}.diagram .wire{fill:none;stroke:#638a89;stroke-width:2;marker-end:url(#arrowhead)}.diagram .wire.feedback{stroke:#ad7840;stroke-dasharray:6 5;marker-end:url(#arrowfeedback)}.diagram .wire-label{font-size:12px;fill:#244d56;paint-order:stroke;stroke:#f8fbfb;stroke-width:5px;stroke-linejoin:round}.diagram .group-label{font-size:13px;font-weight:700;letter-spacing:1px;fill:#65817f}.diagram g[role=button]{cursor:pointer}.diagram g[role=button]:hover .box,.diagram g[role=button]:focus .box{stroke:#167d6f;stroke-width:3}.overview{grid-column:1/-1;background:white;border:1px solid #d5e0e2;border-radius:12px;padding:18px}.overview h2{margin:0 0 8px;font-size:20px}.overview-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.overview-label{width:125px;font-size:13px;font-weight:600;color:#516876}.overview-note{margin:10px 0 0;font-size:13px;color:#516876}.map,.details{background:white;border:1px solid #d5e0e2;border-radius:12px;padding:18px}.details{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.map h2,.details h2{margin:0 0 8px;font-size:20px}.muted{color:#516876;font-size:14px}.lane{margin-top:22px;border-top:1px solid #e1eaeb;padding-top:14px}.lane h3{margin:0 0 6px;font-size:16px}.flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}.arrow{color:#718a92;font-size:20px}.item{font:inherit;text-align:left;border:1px solid #a9c5c6;background:#e8f4f2;color:#12383a;border-radius:8px;padding:9px 10px;cursor:pointer;line-height:1.25}.item.topic{background:#fff7e6;border-color:#e4c990;color:#604617;border-radius:20px}.item.action{background:#f2ecfa;border-color:#cdbde2;color:#47345d}.item:hover,.item[aria-pressed=true]{outline:3px solid #57998f;outline-offset:1px}.small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.72;margin-bottom:3px}.details p,.details li{line-height:1.55}.details h3{font-size:15px;margin:20px 0 6px}.details code{font-size:.9em;overflow-wrap:anywhere}pre{background:#102c38;color:#edf8f7;padding:12px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5}a{color:#087365;overflow-wrap:anywhere}details{margin-top:14px;border-top:1px solid #dce5e6;padding-top:10px}summary{cursor:pointer;font-weight:600}.tag{display:inline-block;background:#e6f1ef;padding:4px 8px;border-radius:5px;font-size:12px}.warning{background:#fff3d8;padding:10px;border-left:3px solid #bc8125}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:12px 0}.legend span{display:inline-block}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;background:#a5d4cb}.dot.topic{background:#e8c479;border-radius:50%}.dot.action{background:#c9b5df}footer{grid-column:1/-1;color:#546b75;font-size:13px}@media(max-width:850px){main{grid-template-columns:1fr}.intro,footer,.overview,.whole{grid-column:auto}.details{position:static;max-height:none;grid-row:auto}.map{grid-row:auto}.overview-label{width:100%}}
-.network-scroll{overflow:auto;background:#f8fbfb;border:1px solid #d5e0e2;border-radius:10px}.network{display:block;width:100%;min-width:880px;max-width:1180px;margin:auto}.network .connection{stroke:#507478;stroke-width:2;fill:none}.network .module{fill:white;stroke:#81a9a5;stroke-width:1.6}.network .coordinator{fill:#e2f1ee;stroke:#4d8981;stroke-width:1.7}.network .process{fill:white;stroke:#9cbeb9}.network .ntitle,.network .owner-title{fill:#173b40;font-weight:650;font-size:19px}.network .owner-title{font-size:22px}.network .ncaption,.network .info{fill:#456367;font-size:15px}.network .topic-label{fill:#fff6e3;stroke:#d9c499}.network .topic-name{font:600 14px system-ui;fill:#503c19}.network .nrate{fill:#625844;font-size:13px}.network g[role=button]{cursor:pointer}.network g[role=button]:is(:focus,:hover,[aria-pressed=true]) rect{stroke:#197d6e;stroke-width:3}.network .info{font-size:13px}#net-inspector{padding:18px 0;max-width:80ch}#net-inspector p{line-height:1.55}.intro{display:none}</style></head><body><header><h1>Drobage stack explorer</h1><p>A source-based mental model of how the robot sees, explores, approaches, and picks up an object.</p></header><main><div class="intro"><strong>Start here:</strong> follow the arrows and select any node, topic, or action to learn why it exists, what it carries, and where to find the code. The lanes combine related source paths for learning; they are <strong>not a live ROS graph</strong> or proof that all components launch together.</div><section class="overview"><h2>Jetson collection pipeline</h2><p>One OAK camera publishes color and aligned depth. The collection executable runs as <code>/inference</code> and uses both to find litter, approach it and signal the arm.</p><div id="overview"></div><p class="overview-note">Click a node or a gold topic label for source code, message types and timing. Rates describe configured behavior. Detector response time is measured per request.</p></section><section class="whole"><details><summary>Legacy YOLO pipeline · end-to-end diagram</summary><p class="muted">Follow the arrows between modules. Labels name the main ROS interfaces and their source-configured rates; select a module for details. Rates marked conditional or event-driven are not guaranteed. Scroll horizontally to see the entire diagram.</p><div class="diagram-wrap"><svg id="whole-diagram" class="diagram" viewBox="0 0 1500 660" role="group" aria-label="End-to-end robot system diagram"></svg></div><p class="overview-note">Solid arrows show source connections; dashed arrows show coordination. Rates are configured timers or event-driven behavior, not measured throughput. Conditional publishing, callback load, QoS, and package versions change actual rates. These components are separately launched.</p></details></section><section class="map" aria-label="Interactive stack map"><h2>Legacy and shared subsystem details</h2><p class="muted">Arrows show selected producer → interface → consumer relationships. Some topics have multiple consumers; select them for details.</p><div class="legend"><span><i class="dot"></i>Node / component</span><span><i class="dot topic"></i>Topic</span><span><i class="dot action"></i>Action / service</span></div><div id="lanes"></div></section><aside class="details" aria-live="polite" id="details"><h2>Choose an item</h2><p>Begin with <strong>OAK camera</strong>, or follow the exploration and arm lanes.</p><h3>The big picture</h3><p>The camera supplies images. Perception estimates an object's position. The base approaches it, and an arm controller can plan a pick. Separately, mapping and navigation choose where to explore.</p><p class="warning">The checkout contains duplicate packages and differing versions. Entry points, launch files, topic names, and deployment paths matter.</p></aside><footer>Source snapshot: local repository. Relative source links work when this file is opened from the checkout. External ROS packages and hardware are represented by their role; inspect a running system with <code>ros2 node list</code> and <code>ros2 topic info -v</code>.</footer></main><script>
-const base='../jetson-stack/';
-const data={
- camera:{kind:'Node',name:'OAK camera',why:'Turns stereo camera measurements into ROS images so the rest of the system can see a target and estimate distance.',interfaces:'Publishes image_raw, depth_frame_to_inference, image_depth (sensor_msgs/msg/Image), and camera_info (sensor_msgs/msg/CameraInfo).',file:'Drobage_jazzy_src/my_yolo_package/my_yolo_package/oak_camera_node.py',note:'The camera produces a normalized disparity image for inference and a separate depth image. Confirm calibration and alignment before treating a pixel measurement as a physical distance.'},
- raw:{kind:'Topic',name:'/image_raw + /depth_frame_to_inference',why:'Carries RGB and disparity images from camera to inference.',interfaces:'sensor_msgs/msg/Image; two separate topics. Inference subscribes to both.',file:'Drobage_jazzy_src/my_yolo_package/my_yolo_package/inference_node.py',note:'The callbacks are separate; an image and a disparity frame are not automatically guaranteed to be synchronized.'},
- infer:{kind:'Node',name:'YOLO inference + tracker',why:'Finds a candidate object in the image and tracks its bounding box between detector runs.',interfaces:'Consumes image_raw and depth_frame_to_inference. Publishes annotated_image, depth_frame, detections and garbage_detected in the Jazzy copy.',file:'Drobage_jazzy_src/my_yolo_package/my_yolo_package/inference_node.py',code:'defaults = {"conf": 0.3, "max_detections": 1,\n            "class_detection": [16, 17], "device": "cuda"}\nself.YOLO_INTERVAL = 200',note:'This is the Drobage_jazzy_src copy. The separate py310_my_yolo_package copy differs, including a garbage_verified output. Both use the same ROS package name; which is built and sourced changes the graph. Model paths are hard-coded.'},
- boxes:{kind:'Topics',name:'/detections + image streams',why:'Provides a bounding box and the associated image data for spatial measurement and visualization.',interfaces:'detections: vision_msgs/msg/Detection2DArray; annotated_image and depth_frame: sensor_msgs/msg/Image.',file:'Drobage_jazzy_src/my_yolo_package/my_yolo_package/visualizer_node.py',note:'Detection and image messages travel independently; their arrival alone does not establish exact frame synchronization.'},
- visual:{kind:'Node',name:'Visualizer / measurement',why:'Converts image-space detections into the forward distance, lateral error and object coordinates used by the base and arm.',interfaces:'Subscribes to detections, annotated_image and depth_frame. Publishes forward_distance, side_error, detection, meas_invalid, recovery and object_coords.',file:'Drobage_jazzy_src/my_yolo_package/my_yolo_package/visualizer_node.py',note:'This node also filters measurements and handles invalid or unstable observations. Inspect the selected package version before relying on its calibration or frame conventions.',code:'self.publisher_frwd_dist = self.create_publisher(Float32, "forward_distance", 5)\nself.publisher_err_x = self.create_publisher(Int16, "side_error", 5)\nself.publisher_object_coords = self.create_publisher(Point, "object_coords", 5)'},
- measure:{kind:'Topics',name:'/forward_distance + /side_error',why:'Expresses how far away and how far off-center the target is, allowing closed-loop approach.',interfaces:'forward_distance: std_msgs/msg/Float32; side_error: std_msgs/msg/Int16. Also see detection, meas_invalid and recovery, all std_msgs/msg/Bool.',file:'Drobage_jazzy_src/robot_ctrl_package/robot_ctrl_package/control_node_leo.py',note:'side_error is an image-space error; forward_distance is estimated from image data. Their quality depends on calibration and the selected perception implementation.'},
- control:{kind:'Node',name:'Base approach controller',why:'Takes over the base when an object is detected, turns towards it and approaches until it is close enough for a pick.',interfaces:'Subscribes to measurements, detection, recovery, executing_xyz and garbage_verified. Publishes cmd_vel, stop, detection_to_arm, cancel_nav, centered and resume_exploration.',file:'Drobage_jazzy_src/robot_ctrl_package/robot_ctrl_package/control_node_leo.py',code:'control_node = robot_ctrl_package.control_node_leo:main',note:'setup.py maps executable control_node to control_node_leo.py, not control_node.py. The implementation uses constant commanded speeds in its movement branches despite computing PI values. It requires garbage_verified, which the Jazzy inference copy does not publish; verify which perception version is running.'},
- cmd:{kind:'Topic',name:'/cmd_vel',why:'Communicates requested base motion as linear and angular velocity.',interfaces:'geometry_msgs/msg/Twist. Approach control, Nav2 and mission recovery can publish; the motor-side subscriber is deployment-specific.',file:'Drobage_jazzy_src/robot_ctrl_package/robot_ctrl_package/control_node_leo.py',note:'Multiple possible publishers require careful ownership. The mission manager uses cancellation and exploration state for handoff, but verify the actual command path on the robot.'},
- lidar:{kind:'Node / hardware',name:'LD19 lidar',why:'Measures surrounding obstacles to support mapping and navigation.',interfaces:'Publishes /scan as sensor_msgs/msg/LaserScan; its launch also defines base_link → base_laser.',file:'ldlidar_src/ldlidar_stl_ros2/launch/ld19.launch.py',note:'The launch uses /dev/ttyUSB0 and masks part of the scan. Device paths and mounting geometry must match the robot.'},
- scan:{kind:'Topic',name:'/scan',why:'Delivers laser range measurements to the mapping and navigation components.',interfaces:'sensor_msgs/msg/LaserScan; a sequence of ranges and angular metadata.',file:'ldlidar_src/ldlidar_stl_ros2/launch/ld19.launch.py'},
- slam:{kind:'External nodes',name:'SLAM + localization',why:'SLAM builds a map from scans; the EKF combines odometry and IMU measurements to estimate the robot pose.',interfaces:'slam_toolbox produces /map; robot_localization EKF consumes /odometry and /imu_bno/data according to its configuration. TF supplies coordinate-frame relationships.',file:'Drobage_jazzy_src/navigation_package/launch/launch_lidar.launch.py',note:'SLAM and EKF are external ROS packages. The launched IMU script is outside this checkout, so its actual output cannot be verified here.'},
- map:{kind:'Topic',name:'/map + TF',why:'The occupancy grid describes free, occupied and unknown space; transforms locate the robot in that map.',interfaces:'/map: nav_msgs/msg/OccupancyGrid; TF is a separate transform system, grouped here for readability.',file:'manager_ws_src/mission_manager/src/mission.cpp',note:'The manager subscribes to /map with reliable, transient-local QoS and asks TF for the robot pose.'},
- mission:{kind:'Node',name:'Mission manager',why:'Chooses exploration destinations, sends them to Nav2, and pauses navigation for object collection.',interfaces:'Consumes /map, /cancel_nav, executing_xyz and resume_exploration. Publishes /exploration_active and /cmd_vel during recovery; sends navigate_to_pose action goals.',file:'manager_ws_src/mission_manager/src/mission.cpp',code:'const auto traversable = BuildTraversabilityGrid();\nconst auto candidates = BFS(robot_cell_x, robot_cell_y, traversable);\nif (SelectBFSGoal(candidates, goal_x, goal_y))\n    SendGoal(goal_x, goal_y, "BFS");',note:'It excludes previously visited and failed goals, searches for unknown-area goals if necessary, and rotates to obtain a new map when no usable goal is found. The separate frontier-exploration package is an alternative, not launched by launch_all.'},
- navgoal:{kind:'Action',name:'navigate_to_pose',why:'Requests that Nav2 drive to a target pose and report progress and result.',interfaces:'nav2_msgs/action/NavigateToPose; action client is the mission manager and Nav2 supplies the server.',file:'manager_ws_src/mission_manager/src/mission.cpp',note:'Unlike a topic, an action supports a goal, feedback, result and cancellation.'},
- nav:{kind:'External nodes',name:'Nav2',why:'Plans paths, controls motion and executes navigation behaviors.',interfaces:'Planner, controller, BT navigator, behavior server and lifecycle manager are launched; velocity commands go toward the base.',file:'Drobage_jazzy_src/navigation_package/launch/launch_nav2.launch.py',note:'Parameters and costmaps are configured in navigation_package/share/config/nav2_jazzy_params.yaml. The packages themselves come from ROS.'},
- odom:{kind:'Node',name:'Wheel odometry + EKF',why:'Estimates motion and provides a stable local pose for mapping and navigation.',interfaces:'odom_node_tracker publishes nav_msgs/msg/Odometry on /odometry and subscribes to /merged_odom and /garbage_detected. EKF configuration also expects /imu_bno/data.',file:'Drobage_jazzy_src/my_yolo_package/my_yolo_package/odom_node_tracker.py',note:'The odom_node executable is mapped to odom_node_tracker.py in setup.py, not odom_node.py. The source of /merged_odom must exist in the deployed system.'},
- coords:{kind:'Topics',name:'/object_coords + /stop',why:'Passes the target point and the base-stop signal to the arm so it can pick when the robot is in position.',interfaces:'object_coords: geometry_msgs/msg/Point; stop and detection: std_msgs/msg/Bool. The arm subscribes to all three.',file:'robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py',note:'Point has no frame ID or timestamp. Agree on coordinate conventions and offsets before using it with hardware.'},
- arm:{kind:'Node',name:'XYZ arm controller',why:'Turns an object point into a sequence of arm and gripper motions.',interfaces:'Subscribes to object_coords, detection, stop and joint_states; publishes executing_xyz. Calls compute_ik, MoveGroup and gripper actions, and exposes pick_sequential.',file:'robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py',code:'self.x = msg.x - 0.05\nself.y = -msg.y\nself.z = msg.z - 0.12',note:'The autonomous loop waits for repeated stop signals and a detection. The code applies offsets and flips y; test and calibrate them for the physical setup. This arm is commented out in launch_all.'},
- pick:{kind:'Service / actions',name:'Pick + MoveIt',why:'Solves inverse kinematics and plans arm motion, then drives the gripper.',interfaces:'pick_sequential: roarm_msgs/srv/MoveToXYZ (float64 x, y, z → bool success, string message). compute_ik is a MoveIt service; move_action and gripper_cmd are actions.',file:'robot_eblan_src/roarm_msgs/srv/MoveToXYZ.srv',note:'The checked-in xyz_control.py exposes pick_sequential. SIMULATION.md describes /move_to_xyz and sim.launch.py, but those are not present in this checkout; treat that guide as potentially stale.'},
- driver:{kind:'Node / hardware',name:'RoArm driver + servos',why:'Transfers arm joint commands to the physical arm over serial.',interfaces:'Subscribes to /joint_states and sends servo commands over serial; the driver defaults to /dev/ttyUSB1.',file:'robot_eblan_src/roarm_driver/roarm_driver/roarm_driver.py',note:'MoveIt, controllers, the driver and real arm hardware must be started and configured. Another older arm_node.py uses a different staged serial mechanism and executing topic.'},
- handoff:{kind:'Topics',name:'/cancel_nav + /executing_xyz',why:'Coordinates the change from exploration to target approach and arm motion, then back to exploration.',interfaces:'std_msgs/msg/Bool topics: cancel_nav, executing_xyz, resume_exploration and exploration_active.',file:'manager_ws_src/mission_manager/src/mission.cpp',note:'This is a conceptual grouping of distinct messages. Check publishers and subscribers for the exact built versions; there are mismatches across variants.'},
- launch:{kind:'Launch',name:'What starts together?',why:'Launch files determine the actual running graph, independently of what source code exists.',interfaces:'launch_all: hardware now; SLAM/EKF after 5 s; Nav2 after 10 s; control after 30 s; mission after 35 s. Arm is commented out.',file:'Drobage_jazzy_src/navigation_package/launch/launch_all.launch.py',note:'launch_all does not start the camera/inference/visualizer launch. The Jazzy YOLO launch starts them and another control node. Both use hard-coded paths, so launching both unchanged can create duplicate control nodes. Verify your workspace overlay and use ros2 node list.'}
-};
-const lanes=[['1 · See and measure',['camera','raw','infer','boxes','visual','measure','control','cmd']],['2 · Explore the environment',['lidar','scan','slam','map','mission','navgoal','nav','cmd']],['3 · Estimate motion',['odom','slam']],['4 · Approach and collect',['visual','coords','arm','pick','driver']],['5 · Coordinate modes',['control','handoff','mission']],['Launch and composition',['launch']]];
-const root=document.getElementById('lanes'),panel=document.getElementById('details');
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const rates={camera:'RGB and stereo request 10 fps. The acquisition callback and separate publishing timers each run at 10 Hz; both publish, so actual topic rate and duplicate frames must be measured.',raw:'Camera requests 10 fps; two separate 10 Hz timer paths publish the images. Actual delivery depends on blocking acquisition and execution.',infer:'Event-driven: depth is republished in its input callback and detections are published as image processing runs. YOLO_INTERVAL=200 is a frame count, not a frequency.',boxes:'Event-driven from inference callbacks; actual rate depends on input, processing time, and conditions.',visual:'ROI, side-error, detection, and tracking timers each run at 10 Hz; some messages are published only when data and conditions permit.',measure:'10 Hz source timers, conditional on valid state and data; check actual rates separately.',control:'Control and detection timers run at 10 Hz. /cmd_vel, /stop, /cancel_nav and /resume_exploration are conditional; control_loop returns while executing.',cmd:'Multiple possible publishers. Approach control uses a 10 Hz timer and Nav2 controller is configured for 10 Hz; both publish conditionally. Mission recovery uses a 10 Hz loop.',lidar:'Hardware/driver dependent; no fixed ROS publish rate established by the launch file.',scan:'Hardware/driver dependent; measure on the running robot.',slam:'EKF frequency is configured at 15 Hz. Map publication is governed by external SLAM configuration; no map rate established here.',map:'Map rate depends on external SLAM configuration. TF has multiple broadcasters; the EKF is configured at 15 Hz.',mission:'Main loop runs every 100 ms (10 Hz); exploration_active is published in that loop. Goals, cancellation and recovery commands are conditional.',navgoal:'Action goals, feedback and results are event-driven; no fixed message rate can be inferred here.',nav:'Nav2 controller_frequency is configured to 10 Hz; velocity publication depends on its state. This does not establish a fixed rate for action goals or results.',odom:'Odometry is republished on input callbacks; input rate depends on its source. EKF is configured at 15 Hz.',coords:'object_coords comes from a 10 Hz timer when measurement conditions permit. stop is normally sent in a 10 Hz control loop, but the loop returns while arm execution is active.',arm:'The control loop and executing_xyz publisher each have a 0.5 s timer (2 Hz). Service and action requests are event-driven.',pick:'Services and actions are event-driven; their messages do not have one fixed publish frequency.',driver:'Joint commands follow incoming joint_states; actual rate depends on the controller.',handoff:'cancel_nav is sent by a 10 Hz detection timer only while detected; resume_exploration is conditional in the 10 Hz control loop; executing_xyz is published on a 2 Hz timer.',launch:'Rates depend on launched configuration and the selected package overlay. Use ros2 topic hz to measure the live system.'};
-function show(id){const d=data[id];document.querySelectorAll('.item').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));panel.innerHTML=`<span class="tag">${esc(d.kind)}</span><h2>${esc(d.name)}</h2><h3>Why it exists</h3><p>${esc(d.why)}</p><h3>Interfaces and message types</h3><p>${esc(d.interfaces)}</p>${rates[id]?`<h3>Frequency</h3><p>${esc(rates[id])}</p>`:''}<h3>Source</h3><p><a href="${encodeURI(base+d.file)}">${esc(d.file)}</a></p>${d.note?`<details open><summary>Important context</summary><p>${esc(d.note)}</p></details>`:''}${d.code?`<details><summary>Explore useful code</summary><pre><code>${esc(d.code)}</code></pre><p class="muted">Short excerpt or entry-point mapping from the linked source; open the file for surrounding logic.</p></details>`:''}<details><summary>How to inspect the live system</summary><pre><code>ros2 node list\nros2 topic list -t\nros2 topic info -v /TOPIC_NAME\nros2 topic hz /TOPIC_NAME\nros2 node info /NODE_NAME</code></pre><p>Replace the placeholder with a name from your running robot. Launch remapping and namespaces can change names.</p></details>`}
-const diagram=document.getElementById('whole-diagram');
-const ns='http://www.w3.org/2000/svg';
-function svgEl(tag,attrs,text){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el}
-diagram.innerHTML='<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#638a89"/></marker><marker id="arrowfeedback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ad7840"/></marker></defs>';
-const graphNodes=[
- ['camera',30,65,'OAK camera','RGB + stereo'],['infer',305,65,'YOLO + tracker','detect / track'],['visual',580,65,'Measurement','distance + target point'],['control',855,65,'Approach control','turn / approach / stop'],['cmd',1250,65,'Mobile base','velocity commands'],
- ['lidar',30,285,'LD19 lidar','laser ranges'],['slam',305,285,'SLAM + EKF','map + localization'],['mission',580,285,'Mission manager','choose exploration goal'],['nav',855,285,'Nav2','plan + drive'],['odom',30,485,'Odometry + IMU','motion estimate'],
- ['arm',855,485,'XYZ arm controller','pick sequence'],['pick',1100,485,'MoveIt + gripper','IK + motion planning'],['driver',1325,485,'Arm driver','serial to servos']];
-const wires=[
- ['M 230 99 H 305',238,88,'RGB + disparity'],['M 505 99 H 580',512,88,'detections'],['M 780 99 H 855',787,88,'distance / error'],['M 1055 99 H 1250',1087,88,'/cmd_vel'],
- ['M 230 319 H 305',245,308,'/scan'],['M 505 319 H 580',521,308,'/map + TF'],['M 780 319 H 855',790,308,'navigate_to_pose'],['M 1055 319 H 1180 V 99 H 1250',1060,302,'/cmd_vel'],
- ['M 230 519 H 265 V 350 H 305',237,410,'odometry + IMU'],['M 680 133 V 450 H 955 V 485',690,443,'/object_coords'],['M 955 133 V 485',965,270,'/stop + /detection'],['M 1055 519 H 1100',1058,507,'MoveIt'],['M 1300 519 H 1325',1302,507,'joints'],
- ['M 855 126 H 820 V 250 H 680 V 285',690,242,'/cancel_nav',true],['M 855 552 H 745 V 355 H 680',703,405,'/executing_xyz',true],['M 855 112 H 810 V 220 H 700 V 285',696,212,'/resume_exploration',true]
-];
-const wireRates={'RGB + disparity':'10 fps requested; two 10 Hz publish paths','detections':'callback-driven','distance / error':'10 Hz timer · conditional','/cmd_vel':'10 Hz loop · conditional','/scan':'driver dependent','/map + TF':'map external · EKF 15 Hz','navigate_to_pose':'action · event-driven','odometry + IMU':'input-driven · EKF 15 Hz','/object_coords':'10 Hz timer · conditional','/stop + /detection':'10 Hz timers · conditional','MoveIt':'service / action events','joints':'input-driven','/cancel_nav':'10 Hz timer · when detected','/executing_xyz':'2 Hz timer','/resume_exploration':'10 Hz timer · conditional'};
-for(const [path,x,y,label,feedback] of wires){diagram.append(svgEl('path',{d:path,class:'wire'+(feedback?' feedback':'')}));diagram.append(svgEl('text',{x,y,class:'wire-label'},label));if(wireRates[label])diagram.append(svgEl('text',{x,y:y+14,class:'wire-label'},wireRates[label]))}
-for(const [x,y,label] of [[30,35,'PERCEPTION & APPROACH'],[30,255,'MAPPING & EXPLORATION'],[30,455,'LOCALIZATION'],[855,455,'MANIPULATION']])diagram.append(svgEl('text',{x,y,class:'group-label'},label));
-for(const [id,x,y,title,sub] of graphNodes){const g=svgEl('g',{role:'button',tabindex:'0','aria-label':title+' — show details'});g.append(svgEl('rect',{x,y,width:200,height:68,rx:9,class:'box'}),svgEl('text',{x:x+14,y:y+28,class:'component'},title+'  ⓘ'),svgEl('text',{x:x+14,y:y+49,class:'sub'},sub));const activate=()=>{show(id);panel.scrollIntoView({behavior:'smooth',block:'start'})};g.addEventListener('click',activate);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}});diagram.append(g)}
-const pkg = 'py310_my_yolo_package/my_yolo_package/';
-const coordinator = pkg + 'collection_node.py';
-function entry(kind, name, why, interfaces, file, rate, note, code) {
-    return {kind, name, why, interfaces, file, rate, note, code};
-}
-const collectionEntries = {
-    baseHW: entry('Hardware','Mobile base','Executes the requested base velocity. The coordinator holds the robot still during detection and pickup.','Consumes geometry_msgs/msg/Twist through the deployed base interface.',coordinator,'Conditional commands in a 10 Hz loop.'),
-    missionControl: entry('Topics','/cancel_nav and /resume_exploration','Transfer base control between exploration and collection.','Two std_msgs/msg/Bool channels from collection to mission.',coordinator,'Event-driven; pause requests repeat while awaiting acknowledgement.'),
-    verifyTarget: entry('Inside /inference','Approach and verify','Stop when centered within 20 pixels and at most 0.4 m away. Re-detect on a stationary frame before authorizing pickup.','Same label and bounding-box overlap of at least 0.3. On success the coordinator can assert /stop for the arm.',coordinator,'Approach evaluated on fresh frames; detector requested at verification.'),
-
-    oak: entry('Node', 'OAK camera', 'Capture color and stereo depth together so each detected box can be measured in metres.',
-        'Publishes /image_raw and /image_depth with the same capture-group timestamp.', pkg+'oak_camera_node.py', '10 fps requested; one 10 Hz acquisition timer.',
-        'collection.launch.py reuses this publisher by default. Set start_camera:=true when this launch should start the single camera process.'),
-    rgbd: entry('Topics', '/image_raw + /image_depth', 'Pair each color image with depth at the same pixels.',
-        'Both sensor_msgs/msg/Image. Color is converted to BGR8; aligned depth is 32FC1 in metres.', coordinator, 'Input-driven, exact stamp pairs.',
-        'A stale frame or mismatched dimensions cannot drive approach.', 'self.sync = message_filters.TimeSynchronizer([self.rgb, self.depth], 4)'),
-    collect: entry('ROS node', '/inference · collection_node', 'Coordinate scanning, tracking, approach, verification and pickup. Gemini and NanoTrack are called from this process.',
-        'Reads RGB-D, /collection_nav_paused, /odometry, /scan and /executing_xyz. Publishes /cmd_vel, target and mission signals.', coordinator, '10 Hz decision loop; processes each new frame once.',
-        'Start collection.launch.py in the perception workspace. Use gemini_collection:=true in navigation bringup to disable the legacy approach controller.'),
-    detector: entry('Detector call', 'Gemini · optional YOLO', 'Find candidate litter boxes on the retained color snapshot while the base holds still.',
-        'In-process worker sends a JPEG to Gemini and returns labels and pixel boxes. enable_yolo_fallback:=true allows local YOLO after Gemini errors exhaust retries.', pkg+'detection_worker.py', 'On search, recovery or pre-pick verification; up to three Gemini attempts.',
-        'A successful empty response ends the search. With fallback enabled, YOLO can also supply the pre-pick detection.'),
-    tracker: entry('Inside /inference', 'Depth selection + NanoTrack', 'Select the nearest candidate by median valid depth inside its box, then follow that box across frames.',
-        'Reads paired RGB-D. Publishes /detections (vision_msgs/msg/Detection2DArray) and /annotated_image (sensor_msgs/msg/Image) for observation.', coordinator, 'On fresh synchronized frames during approach.',
-        'Loss of the box, unreliable depth, or tracker score below 0.65 stops approach. A bounded recovery rotation can start a new acquisition.'),
-    velocity: entry('Topic', '/cmd_vel', 'Turn toward the target, drive forward when centered, and stop during detection and pickup.',
-        'geometry_msgs/msg/Twist from collection during approach. Nav2 uses the base during exploration.', coordinator, 'Conditional commands in the 10 Hz loop.',
-        'Turn speed is 0.1 rad/s. Forward speed is 0.1 m/s. Centered means within 20 pixels; close means depth at most 0.4 m.'),
-    pause: entry('Topic', '/cancel_nav', 'Ask the mission manager to relinquish navigation before scanning.',
-        'std_msgs/msg/Bool from collection to mission.', coordinator, 'First scan after 15 s by default; repeated while awaiting acknowledgement.'),
-    ack: entry('Topic', '/collection_nav_paused', 'Confirm exploration is interrupted and its outstanding goal has cleared.',
-        'std_msgs/msg/Bool from mission to collection. Collection separately checks fresh odometry for standstill.', 'manager_ws_src/mission_manager/src/mission.cpp', '10 Hz mission loop.'),
-    ready: entry('Topics', '/object_coords · /detection · /stop', 'Give the arm target coordinates and authorize pickup after a second detection matches the target.',
-        'geometry_msgs/msg/Point plus two std_msgs/msg/Bool signals from collection to xyz_control.', coordinator, 'Conditional on valid tracking in the 10 Hz loop.',
-        'Zero base velocity stops motion during a scan. The separate /stop=true message means pick-ready and requires verification.'),
-    busy: entry('Topic', '/executing_xyz', 'Tell collection and mission when the arm starts and finishes the pick.',
-        'std_msgs/msg/Bool from xyz_control.', 'robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py', '2 Hz arm status timer.'),
-    resume: entry('Topic', '/resume_exploration', 'Release the base back to exploration and schedule the next scan.',
-        'std_msgs/msg/Bool from collection to mission.', coordinator, 'Event-driven at cycle completion or abandonment.')
-};
-Object.assign(data, collectionEntries);
-for (const [id, item] of Object.entries(collectionEntries)) rates[id] = item.rate;
-// Keep each ROS node in one place. Parallel arrows separate commands from replies.
-const overview = document.getElementById('overview');
-overview.innerHTML = `<div class="network-scroll" tabindex="0" aria-label="Collection graph, scroll horizontally on narrow screens">
-<svg class="network" viewBox="0 0 1000 570" role="group" aria-labelledby="net-title">
-<title id="net-title">Jetson collection pipeline, ROS messages and processing stages</title>
-<defs><marker id="net-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8Z" fill="#507478"/></marker></defs>
-</svg></div><div id="net-inspector" hidden></div>`;
-const net = overview.querySelector('svg');
-function inspectNode(id) {
-    show(id);
-    const inspector = document.getElementById('net-inspector');
-    inspector.hidden = false;
-    inspector.innerHTML = panel.innerHTML;
-    net.querySelectorAll('[data-id]').forEach(g => g.setAttribute('aria-pressed', String(g.dataset.id === id)));
-}
-function control(id, label) {
-    const group = svgEl('g', {role:'button', tabindex:0, 'data-id':id, 'aria-label':label, 'aria-pressed':'false'});
-    group.addEventListener('click', () => inspectNode(id));
-    group.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectNode(id); }
-    });
-    net.append(group);
-    return group;
-}
-function box(id,x,y,w,title,caption,inner=false) {
-    const g = control(id,title);
-    g.append(svgEl('rect',{x,y,width:w,height:66,rx:9,class:inner?'process':'module'}),
-        svgEl('text',{x:x+14,y:y+27,class:'ntitle'},title),
-        svgEl('text',{x:x+14,y:y+49,class:'ncaption'},caption),
-        svgEl('text',{x:x+w-17,y:y+19,class:'info','text-anchor':'middle'},'ⓘ'));
-}
-function wire(path) {
-    net.append(svgEl('path',{d:path,class:'connection','marker-end':'url(#net-arrow)'}));
-}
-function topic(id,x,y,w,title,rate) {
-    const g=control(id,title);
-    g.append(svgEl('rect',{x,y,width:w,height:43,rx:6,class:'topic-label'}),
-        svgEl('text',{x:x+w/2,y:y+17,'text-anchor':'middle',class:'topic-name'},title),
-        svgEl('text',{x:x+w/2,y:y+34,'text-anchor':'middle',class:'nrate'},rate));
-}
-// Each connector has its own vertical channel so labels never share a line.
-net.append(svgEl('rect',{x:18,y:185,width:964,height:180,rx:13,class:'coordinator'}));
-wire('M82 185 V94'); wire('M260 94 V185'); wire('M499 94 V185');
-wire('M747 185 V94'); wire('M918 94 V185'); wire('M499 365 V481');
-box('mission',18,28,312,'Mission manager','Explore with Nav2');
-box('oak',365,28,268,'OAK camera','One RGB + stereo publisher');
-box('arm',667,28,315,'XYZ arm controller','Pick, drop and return');
-topic('missionControl',20,118,145,'cancel / resume','on handoff ↑');
-topic('ack',172,118,176,'navigation paused','10 Hz ↓');
-topic('rgbd',375,118,248,'/image_raw + /image_depth','10 Hz · paired frames ↓');
-topic('ready',650,118,185,'target + pick signals','on valid frames ↑');
-topic('busy',842,118,145,'/executing_xyz','2 Hz ↓');
-const owner = control('collect','Collection node details');
-owner.append(svgEl('rect',{x:32,y:194,width:605,height:44,rx:5,fill:'transparent'}),
-    svgEl('text',{x:40,y:223,class:'owner-title'},'Collection node   /inference   ⓘ'));
-net.append(svgEl('text',{x:961,y:222,'text-anchor':'end',class:'ncaption'},'10 Hz decision loop'));
-wire('M304 292 H365');wire('M634 292 H695');
-box('detector',40,259,264,'Detect litter','Gemini · optional YOLO fallback',true);
-box('tracker',366,259,267,'Choose & track','Closest depth → NanoTrack',true);
-box('verifyTarget',696,259,264,'Approach & verify','Center → approach → recheck',true);
-topic('velocity',396,400,206,'/cmd_vel','10 Hz loop · conditional ↓');
-box('baseHW',365,481,268,'Mobile base','Turn, approach or hold still');
-for(const [title,ids] of lanes){const lane=document.createElement('section');lane.className='lane';const h=document.createElement('h3');h.textContent=title;lane.append(h);const flow=document.createElement('div');flow.className='flow';ids.forEach((id,i)=>{if(i){const arrow=document.createElement('span');arrow.className='arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';flow.append(arrow)}const d=data[id],b=document.createElement('button');b.type='button';b.className='item '+(/Topic/.test(d.kind)?'topic':/Action|Service/.test(d.kind)?'action':'');b.dataset.id=id;b.setAttribute('aria-pressed','false');b.innerHTML=`<span class="small">${esc(d.kind)}</span>${esc(d.name)} ⓘ`;b.addEventListener('click',()=>show(id));flow.append(b)});lane.append(flow);root.append(lane)}
-</script></body></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drobage · ROS graph</title>
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui;color:#18323a;background:#f4f7f7}header{background:#153940;color:white;padding:16px 3%}h1{font-size:23px;margin:0}header p{margin:3px 0;color:#d4e7e5}main{padding:14px 2%}nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}button,select{font:inherit;padding:5px 10px;background:white;border:1px solid #aebebe;border-radius:6px;color:inherit;cursor:pointer}select{max-width:100%}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,25%);gap:12px}#viewport,aside{background:white;border:1px solid #bccdce;border-radius:8px;height:71vh;overflow:auto}#viewport{position:relative;overscroll-behavior:contain}.node{cursor:pointer}.node:focus,.node:hover{outline:none}.node:is(:focus,:hover,.selected) :is(ellipse,path,polygon){stroke:#00726e;stroke-width:3}.edge.active path{stroke:#00726e;stroke-width:2.5}.edge.active polygon{fill:#00726e}.edge.active text{font-weight:bold}aside{padding:16px}aside h2{overflow-wrap:anywhere;margin:4px 0;font-size:19px}aside h3{margin:15px 0 4px;font-size:14px}aside p{margin:4px 0}aside a{overflow-wrap:anywhere;color:#006962}aside button{display:block;width:100%;margin:4px 0;text-align:left;font-size:13px}small{color:#516970}.legend{margin:8px 0;font-size:13px}.key{display:inline-block;padding:2px 8px;border-radius:4px;margin-right:6px}@media(max-width:750px){.layout{grid-template-columns:1fr}#viewport{height:55vh}aside{height:auto}}</style>
+<header><h1>Drobage · ROS graph</h1><p>Jetson collection, exploration and arm pickup</p></header><main><nav><label for="jump">Jump to</label><select id="jump"></select><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit graph</button><button id="focus">Center selection</button></nav>
+<div class="legend"><span class="key" style="background:#d7efea">Node / hardware</span><span class="key" style="background:#fff3d4">Topic</span><span class="key" style="background:#f1e4f2">Service / action</span><span class="key" style="background:#e9edf8">Internal decision</span> Publisher → topic → subscriber. Client → service or action → server.</div>
+<div class="layout"><div id="viewport" tabindex="0" aria-label="Scrollable connected robot graph"><svg width="5857pt" height="1630pt"
+ viewBox="0.00 0.00 5856.90 1630.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 1612)">
+<title>G</title>
+<g id="clust1" class="cluster">
+<title>cluster_decisions</title>
+<path fill="transparent" stroke="#aab7ca" d="M20,-86C20,-86 3943.84,-86 3943.84,-86 3949.84,-86 3955.84,-92 3955.84,-98 3955.84,-98 3955.84,-357 3955.84,-357 3955.84,-363 3949.84,-369 3943.84,-369 3943.84,-369 20,-369 20,-369 14,-369 8,-363 8,-357 8,-357 8,-98 8,-98 8,-92 14,-86 20,-86"/>
+<text text-anchor="middle" x="1981.92" y="-353.8" font-family="sans-serif" font-size="14.00">Inside /inference &#160;&#160;· &#160;&#160;collection decisions</text>
+</g>
+<!-- oak -->
+<g id="v_oak" class="node">
+<title>oak</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M127.5,-878C127.5,-878 73.5,-878 73.5,-878 67.5,-878 61.5,-872 61.5,-866 61.5,-866 61.5,-854 61.5,-854 61.5,-848 67.5,-842 73.5,-842 73.5,-842 127.5,-842 127.5,-842 133.5,-842 139.5,-848 139.5,-854 139.5,-854 139.5,-866 139.5,-866 139.5,-872 133.5,-878 127.5,-878"/>
+<text text-anchor="middle" x="100.5" y="-856.3" font-family="sans-serif" font-size="14.00">/camera</text>
+</g>
+<!-- rgb -->
+<g id="v_rgb" class="node">
+<title>rgb</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="450.38" cy="-728" rx="162.77" ry="31.23"/>
+<text text-anchor="middle" x="450.38" y="-731.8" font-family="sans-serif" font-size="14.00">/image_raw</text>
+<text text-anchor="middle" x="450.38" y="-716.8" font-family="sans-serif" font-size="14.00">Image · 10 Hz acquisition timer</text>
+</g>
+<!-- oak&#45;&gt;rgb -->
+<g id="e_0" class="edge">
+<title>oak&#45;&gt;rgb</title>
+<path fill="none" stroke="#819499" d="M129.27,-841.86C160.61,-822.13 213.64,-790.88 263,-772 283.45,-764.18 305.72,-757.46 327.52,-751.81"/>
+<polygon fill="#819499" stroke="#819499" points="328.4,-754.12 334.57,-750.01 327.19,-749.37 328.4,-754.12"/>
+</g>
+<!-- z -->
+<g id="v_z" class="node">
+<title>z</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="450.38" cy="-992" rx="162.77" ry="31.23"/>
+<text text-anchor="middle" x="450.38" y="-995.8" font-family="sans-serif" font-size="14.00">/image_depth</text>
+<text text-anchor="middle" x="450.38" y="-980.8" font-family="sans-serif" font-size="14.00">Image · 10 Hz acquisition timer</text>
+</g>
+<!-- oak&#45;&gt;z -->
+<g id="e_2" class="edge">
+<title>oak&#45;&gt;z</title>
+<path fill="none" stroke="#819499" d="M129.27,-878.14C160.61,-897.87 213.64,-929.12 263,-948 283.45,-955.82 305.72,-962.54 327.52,-968.19"/>
+<polygon fill="#819499" stroke="#819499" points="327.19,-970.63 334.57,-969.99 328.4,-965.88 327.19,-970.63"/>
+</g>
+<!-- disp -->
+<g id="v_disp" class="node">
+<title>disp</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="450.38" cy="-816" rx="162.77" ry="31.23"/>
+<text text-anchor="middle" x="450.38" y="-819.8" font-family="sans-serif" font-size="14.00">/depth_frame_to_inference</text>
+<text text-anchor="middle" x="450.38" y="-804.8" font-family="sans-serif" font-size="14.00">Image · 10 Hz acquisition timer</text>
+</g>
+<!-- oak&#45;&gt;disp -->
+<g id="e_4" class="edge">
+<title>oak&#45;&gt;disp</title>
+<path fill="none" stroke="#819499" d="M139.72,-855.17C180.17,-850.05 246.45,-841.67 307.33,-833.97"/>
+<polygon fill="#819499" stroke="#819499" points="307.71,-836.39 314.34,-833.08 307.09,-831.53 307.71,-836.39"/>
+</g>
+<!-- ci -->
+<g id="v_ci" class="node">
+<title>ci</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="450.38" cy="-904" rx="187.27" ry="31.23"/>
+<text text-anchor="middle" x="450.38" y="-907.8" font-family="sans-serif" font-size="14.00">/camera_info</text>
+<text text-anchor="middle" x="450.38" y="-892.8" font-family="sans-serif" font-size="14.00">CameraInfo · 10 Hz acquisition timer</text>
+</g>
+<!-- oak&#45;&gt;ci -->
+<g id="e_5" class="edge">
+<title>oak&#45;&gt;ci</title>
+<path fill="none" stroke="#819499" d="M139.72,-864.83C177.13,-869.57 236.63,-877.09 293.52,-884.29"/>
+<polygon fill="#819499" stroke="#819499" points="293.55,-886.76 300.8,-885.21 294.16,-881.9 293.55,-886.76"/>
+</g>
+<!-- col -->
+<g id="v_col" class="node">
+<title>col</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M879.77,-781C879.77,-781 810.77,-781 810.77,-781 804.77,-781 798.77,-775 798.77,-769 798.77,-769 798.77,-757 798.77,-757 798.77,-751 804.77,-745 810.77,-745 810.77,-745 879.77,-745 879.77,-745 885.77,-745 891.77,-751 891.77,-757 891.77,-757 891.77,-769 891.77,-769 891.77,-775 885.77,-781 879.77,-781"/>
+<text text-anchor="middle" x="845.27" y="-759.3" font-family="sans-serif" font-size="14.00">/inference</text>
+</g>
+<!-- cancel -->
+<g id="v_cancel" class="node">
+<title>cancel</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-604" rx="98.99" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-607.8" font-family="sans-serif" font-size="14.00">/cancel_nav</text>
+<text text-anchor="middle" x="1235.85" y="-592.8" font-family="sans-serif" font-size="14.00">Bool · On request</text>
+</g>
+<!-- col&#45;&gt;cancel -->
+<g id="e_40" class="edge">
+<title>col&#45;&gt;cancel</title>
+<path fill="none" stroke="#819499" d="M867.29,-744.98C898.31,-719.38 959.12,-672.83 1018.77,-648 1055.53,-632.7 1098.1,-622.56 1135.68,-615.93"/>
+<polygon fill="#819499" stroke="#819499" points="1136.15,-618.33 1142.64,-614.73 1135.32,-613.5 1136.15,-618.33"/>
+</g>
+<!-- resume -->
+<g id="v_resume" class="node">
+<title>resume</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="2115.28" cy="-664" rx="113.27" ry="31.23"/>
+<text text-anchor="middle" x="2115.28" y="-667.8" font-family="sans-serif" font-size="14.00">/resume_exploration</text>
+<text text-anchor="middle" x="2115.28" y="-652.8" font-family="sans-serif" font-size="14.00">Bool · On finish</text>
+</g>
+<!-- col&#45;&gt;resume -->
+<g id="e_44" class="edge">
+<title>col&#45;&gt;resume</title>
+<path fill="none" stroke="#819499" d="M891.99,-761.96C993.19,-759.45 1243.74,-752.03 1452.93,-736 1647.89,-721.06 1874.23,-694.39 2005.18,-678.04"/>
+<polygon fill="#819499" stroke="#819499" points="2005.86,-680.43 2012.5,-677.13 2005.25,-675.56 2005.86,-680.43"/>
+</g>
+<!-- det -->
+<g id="v_det" class="node">
+<title>det</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-976" rx="154.3" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-979.8" font-family="sans-serif" font-size="14.00">/detection</text>
+<text text-anchor="middle" x="1235.85" y="-964.8" font-family="sans-serif" font-size="14.00">Bool · Conditional, 10 Hz loop</text>
+</g>
+<!-- col&#45;&gt;det -->
+<g id="e_47" class="edge">
+<title>col&#45;&gt;det</title>
+<path fill="none" stroke="#819499" d="M853.71,-781.09C868.78,-815.27 906.34,-889.13 962.77,-925 997.18,-946.88 1038.66,-959.85 1078.75,-967.43"/>
+<polygon fill="#819499" stroke="#819499" points="1078.37,-969.85 1085.7,-968.69 1079.25,-965.03 1078.37,-969.85"/>
+</g>
+<!-- stop -->
+<g id="v_stop" class="node">
+<title>stop</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-462" rx="154.3" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-465.8" font-family="sans-serif" font-size="14.00">/stop</text>
+<text text-anchor="middle" x="1235.85" y="-450.8" font-family="sans-serif" font-size="14.00">Bool · Conditional, 10 Hz loop</text>
+</g>
+<!-- col&#45;&gt;stop -->
+<g id="e_49" class="edge">
+<title>col&#45;&gt;stop</title>
+<path fill="none" stroke="#819499" d="M849,-744.7C857.03,-697.9 885.03,-573.33 962.77,-513 994.89,-488.07 1035.5,-474.05 1075.47,-466.45"/>
+<polygon fill="#819499" stroke="#819499" points="1075.95,-468.85 1082.4,-465.19 1075.08,-464.03 1075.95,-468.85"/>
+</g>
+<!-- cmd -->
+<g id="v_cmd" class="node">
+<title>cmd</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="3902.34" cy="-680" rx="186.85" ry="31.23"/>
+<text text-anchor="middle" x="3902.34" y="-683.8" font-family="sans-serif" font-size="14.00">/cmd_vel</text>
+<text text-anchor="middle" x="3902.34" y="-668.8" font-family="sans-serif" font-size="14.00"> mission) · Conditional per publisher</text>
+</g>
+<!-- col&#45;&gt;cmd -->
+<g id="e_54" class="edge">
+<title>col&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M864.97,-781.06C894.67,-808.35 955.73,-858.91 1018.77,-878 1203.45,-933.92 1260.42,-891.18 1452.93,-878 1657.92,-863.97 1706.43,-835.01 1910.93,-815 2115.51,-794.98 2167.08,-788 2372.64,-788 2372.64,-788 2372.64,-788 3548.16,-788 3652.52,-788 3766.93,-744.35 3836.43,-712.55"/>
+<polygon fill="#819499" stroke="#819499" points="3837.69,-714.67 3843.02,-709.51 3835.64,-710.22 3837.69,-714.67"/>
+</g>
+<!-- coords -->
+<g id="v_coords" class="node">
+<title>coords</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-1064" rx="157.87" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-1067.8" font-family="sans-serif" font-size="14.00">/object_coords</text>
+<text text-anchor="middle" x="1235.85" y="-1052.8" font-family="sans-serif" font-size="14.00">Point · Healthy tracked frames</text>
+</g>
+<!-- col&#45;&gt;coords -->
+<g id="e_59" class="edge">
+<title>col&#45;&gt;coords</title>
+<path fill="none" stroke="#819499" d="M852.37,-781.27C869.65,-829.77 923.85,-962 1018.77,-1020 1039.59,-1032.73 1063.45,-1041.84 1087.53,-1048.36"/>
+<polygon fill="#819499" stroke="#819499" points="1086.94,-1050.73 1094.33,-1050.13 1088.17,-1045.99 1086.94,-1050.73"/>
+</g>
+<!-- boxes -->
+<g id="v_boxes" class="node">
+<title>boxes</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-834" rx="217.16" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-837.8" font-family="sans-serif" font-size="14.00">/detections</text>
+<text text-anchor="middle" x="1235.85" y="-822.8" font-family="sans-serif" font-size="14.00">Detection2DArray · Healthy tracked frames</text>
+</g>
+<!-- col&#45;&gt;boxes -->
+<g id="e_61" class="edge">
+<title>col&#45;&gt;boxes</title>
+<path fill="none" stroke="#819499" d="M891.98,-771.35C941.44,-780.39 1022.77,-795.25 1093.8,-808.23"/>
+<polygon fill="#819499" stroke="#819499" points="1093.75,-810.71 1101.08,-809.56 1094.64,-805.89 1093.75,-810.71"/>
+</g>
+<!-- preview -->
+<g id="v_preview" class="node">
+<title>preview</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-692" rx="162.77" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-695.8" font-family="sans-serif" font-size="14.00">/annotated_image</text>
+<text text-anchor="middle" x="1235.85" y="-680.8" font-family="sans-serif" font-size="14.00">Image · Healthy tracked frames</text>
+</g>
+<!-- col&#45;&gt;preview -->
+<g id="e_62" class="edge">
+<title>col&#45;&gt;preview</title>
+<path fill="none" stroke="#819499" d="M891.98,-754.65C945.33,-744.9 1035.76,-728.38 1110.35,-714.75"/>
+<polygon fill="#819499" stroke="#819499" points="1111.07,-717.11 1117.52,-713.44 1110.19,-712.29 1111.07,-717.11"/>
+</g>
+<!-- wait -->
+<g id="v_wait" class="node">
+<title>wait</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M173,-338C173,-338 28,-338 28,-338 22,-338 16,-332 16,-326 16,-326 16,-314 16,-314 16,-308 22,-302 28,-302 28,-302 173,-302 173,-302 179,-302 185,-308 185,-314 185,-314 185,-326 185,-326 185,-332 179,-338 173,-338"/>
+<text text-anchor="middle" x="100.5" y="-316.3" font-family="sans-serif" font-size="14.00">Pause acknowledged?</text>
+</g>
+<!-- col&#45;&gt;wait -->
+<g id="e_77" class="edge">
+<title>col&#45;&gt;wait</title>
+<path fill="none" stroke="#819499" d="M809.81,-744.86C769.58,-724.43 700.56,-691.66 637.77,-673 455.55,-618.85 364.29,-720.93 216,-602 133.55,-535.88 110.04,-400.93 103.7,-345.07"/>
+<polygon fill="#819499" stroke="#819499" points="106.13,-344.74 102.95,-338.04 101.26,-345.26 106.13,-344.74"/>
+<text text-anchor="middle" x="450.38" y="-676" font-family="sans-serif" font-size="10.00" fill="#35515a">scan due</text>
+</g>
+<!-- mission -->
+<g id="v_mission" class="node">
+<title>mission</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M2546.14,-682C2546.14,-682 2489.14,-682 2489.14,-682 2483.14,-682 2477.14,-676 2477.14,-670 2477.14,-670 2477.14,-658 2477.14,-658 2477.14,-652 2483.14,-646 2489.14,-646 2489.14,-646 2546.14,-646 2546.14,-646 2552.14,-646 2558.14,-652 2558.14,-658 2558.14,-658 2558.14,-670 2558.14,-670 2558.14,-676 2552.14,-682 2546.14,-682"/>
+<text text-anchor="middle" x="2517.64" y="-660.3" font-family="sans-serif" font-size="14.00">/mission</text>
+</g>
+<!-- navgoal -->
+<g id="v_navgoal" class="node">
+<title>navgoal</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M2936.65,-1101C2936.65,-1101 2817.65,-1101 2817.65,-1101 2811.65,-1101 2805.65,-1095 2805.65,-1089 2805.65,-1089 2805.65,-1077 2805.65,-1077 2805.65,-1071 2811.65,-1065 2817.65,-1065 2817.65,-1065 2936.65,-1065 2936.65,-1065 2942.65,-1065 2948.65,-1071 2948.65,-1077 2948.65,-1077 2948.65,-1089 2948.65,-1089 2948.65,-1095 2942.65,-1101 2936.65,-1101"/>
+<text text-anchor="middle" x="2877.15" y="-1079.3" font-family="sans-serif" font-size="14.00">/navigate_to_pose</text>
+</g>
+<!-- mission&#45;&gt;navgoal -->
+<g id="e_29" class="edge">
+<title>mission&#45;&gt;navgoal</title>
+<path fill="none" stroke="#819499" d="M2529.34,-682.13C2557.07,-728.37 2634.81,-853.44 2716.64,-944 2757.61,-989.35 2812.7,-1034.46 2846.25,-1060.49"/>
+<polygon fill="#819499" stroke="#819499" points="2844.81,-1062.48 2851.85,-1064.81 2847.81,-1058.6 2844.81,-1062.48"/>
+</g>
+<!-- ack -->
+<g id="v_ack" class="node">
+<title>ack</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="2877.15" cy="-465" rx="125.32" ry="31.23"/>
+<text text-anchor="middle" x="2877.15" y="-468.8" font-family="sans-serif" font-size="14.00">/collection_nav_paused</text>
+<text text-anchor="middle" x="2877.15" y="-453.8" font-family="sans-serif" font-size="14.00">Bool · 10 Hz</text>
+</g>
+<!-- mission&#45;&gt;ack -->
+<g id="e_42" class="edge">
+<title>mission&#45;&gt;ack</title>
+<path fill="none" stroke="#819499" d="M2558.26,-652.81C2593.54,-641.73 2645.6,-622.58 2685.64,-596 2701.87,-585.22 2701.4,-577.14 2716.64,-565 2748.51,-539.61 2787.18,-515.23 2818.46,-496.9"/>
+<polygon fill="#819499" stroke="#819499" points="2819.8,-498.95 2824.61,-493.31 2817.33,-494.72 2819.8,-498.95"/>
+</g>
+<!-- active -->
+<g id="v_active" class="node">
+<title>active</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="2877.15" cy="-609" rx="160.53" ry="31.23"/>
+<text text-anchor="middle" x="2877.15" y="-612.8" font-family="sans-serif" font-size="14.00">/exploration_active</text>
+<text text-anchor="middle" x="2877.15" y="-597.8" font-family="sans-serif" font-size="14.00">Bool · 10 Hz and state changes</text>
+</g>
+<!-- mission&#45;&gt;active -->
+<g id="e_46" class="edge">
+<title>mission&#45;&gt;active</title>
+<path fill="none" stroke="#819499" d="M2558.26,-657.9C2602.91,-651.04 2677.85,-639.51 2743.75,-629.37"/>
+<polygon fill="#819499" stroke="#819499" points="2744.37,-631.75 2750.92,-628.27 2743.63,-626.91 2744.37,-631.75"/>
+</g>
+<!-- mission&#45;&gt;cmd -->
+<g id="e_55" class="edge">
+<title>mission&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M2558.29,-666.93C2624.22,-671.55 2760.59,-680 2876.15,-680 2876.15,-680 2876.15,-680 3548.16,-680 3599.99,-680 3656.1,-680 3708,-680"/>
+<polygon fill="#819499" stroke="#819499" points="3708.3,-682.45 3715.3,-680 3708.3,-677.55 3708.3,-682.45"/>
+</g>
+<!-- odo -->
+<g id="v_odo" class="node">
+<title>odo</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M4742.56,-940C4742.56,-940 4659.56,-940 4659.56,-940 4653.56,-940 4647.56,-934 4647.56,-928 4647.56,-928 4647.56,-916 4647.56,-916 4647.56,-910 4653.56,-904 4659.56,-904 4659.56,-904 4742.56,-904 4742.56,-904 4748.56,-904 4754.56,-910 4754.56,-916 4754.56,-916 4754.56,-928 4754.56,-928 4754.56,-934 4748.56,-940 4742.56,-940"/>
+<text text-anchor="middle" x="4701.06" y="-918.3" font-family="sans-serif" font-size="14.00">/odom_node</text>
+</g>
+<!-- odom -->
+<g id="v_odom" class="node">
+<title>odom</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="4951.58" cy="-1045" rx="131.54" ry="31.23"/>
+<text text-anchor="middle" x="4951.58" y="-1048.8" font-family="sans-serif" font-size="14.00">/odometry</text>
+<text text-anchor="middle" x="4951.58" y="-1033.8" font-family="sans-serif" font-size="14.00">Odometry · Input&#45;driven</text>
+</g>
+<!-- odo&#45;&gt;odom -->
+<g id="e_8" class="edge">
+<title>odo&#45;&gt;odom</title>
+<path fill="none" stroke="#819499" d="M4738.46,-940.02C4777.48,-959.33 4840.16,-990.35 4887.28,-1013.67"/>
+<polygon fill="#819499" stroke="#819499" points="4886.46,-1016 4893.82,-1016.91 4888.64,-1011.61 4886.46,-1016"/>
+</g>
+<!-- imu -->
+<g id="v_imu" class="node">
+<title>imu</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M4745.06,-1164C4745.06,-1164 4657.06,-1164 4657.06,-1164 4651.06,-1164 4645.06,-1158 4645.06,-1152 4645.06,-1152 4645.06,-1140 4645.06,-1140 4645.06,-1134 4651.06,-1128 4657.06,-1128 4657.06,-1128 4745.06,-1128 4745.06,-1128 4751.06,-1128 4757.06,-1134 4757.06,-1140 4757.06,-1140 4757.06,-1152 4757.06,-1152 4757.06,-1158 4751.06,-1164 4745.06,-1164"/>
+<text text-anchor="middle" x="4701.06" y="-1142.3" font-family="sans-serif" font-size="14.00">BNO085 IMU</text>
+</g>
+<!-- im -->
+<g id="v_im" class="node">
+<title>im</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="4951.58" cy="-1133" rx="85.62" ry="31.23"/>
+<text text-anchor="middle" x="4951.58" y="-1136.8" font-family="sans-serif" font-size="14.00">/imu_bno/data</text>
+<text text-anchor="middle" x="4951.58" y="-1121.8" font-family="sans-serif" font-size="14.00">Imu · External</text>
+</g>
+<!-- imu&#45;&gt;im -->
+<g id="e_12" class="edge">
+<title>imu&#45;&gt;im</title>
+<path fill="none" stroke="#819499" d="M4757.22,-1143.11C4787.25,-1141.54 4825.19,-1139.56 4859.49,-1137.76"/>
+<polygon fill="#819499" stroke="#819499" points="4859.89,-1140.2 4866.75,-1137.39 4859.63,-1135.3 4859.89,-1140.2"/>
+</g>
+<!-- laser -->
+<g id="v_laser" class="node">
+<title>laser</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M134.5,-1354C134.5,-1354 66.5,-1354 66.5,-1354 60.5,-1354 54.5,-1348 54.5,-1342 54.5,-1342 54.5,-1330 54.5,-1330 54.5,-1324 60.5,-1318 66.5,-1318 66.5,-1318 134.5,-1318 134.5,-1318 140.5,-1318 146.5,-1324 146.5,-1330 146.5,-1330 146.5,-1342 146.5,-1342 146.5,-1348 140.5,-1354 134.5,-1354"/>
+<text text-anchor="middle" x="100.5" y="-1332.3" font-family="sans-serif" font-size="14.00">LD19 lidar</text>
+</g>
+<!-- scan -->
+<g id="v_scan" class="node">
+<title>scan</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="450.38" cy="-1336" rx="156.04" ry="31.23"/>
+<text text-anchor="middle" x="450.38" y="-1339.8" font-family="sans-serif" font-size="14.00">/scan</text>
+<text text-anchor="middle" x="450.38" y="-1324.8" font-family="sans-serif" font-size="14.00">LaserScan · Driver&#45;dependent</text>
+</g>
+<!-- laser&#45;&gt;scan -->
+<g id="e_14" class="edge">
+<title>laser&#45;&gt;scan</title>
+<path fill="none" stroke="#819499" d="M146.62,-1336C182.62,-1336 235.36,-1336 286.77,-1336"/>
+<polygon fill="#819499" stroke="#819499" points="287.02,-1338.45 294.02,-1336 287.02,-1333.55 287.02,-1338.45"/>
+</g>
+<!-- ekf -->
+<g id="v_ekf" class="node">
+<title>ekf</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M5188.1,-1151C5188.1,-1151 5158.1,-1151 5158.1,-1151 5152.1,-1151 5146.1,-1145 5146.1,-1139 5146.1,-1139 5146.1,-1127 5146.1,-1127 5146.1,-1121 5152.1,-1115 5158.1,-1115 5158.1,-1115 5188.1,-1115 5188.1,-1115 5194.1,-1115 5200.1,-1121 5200.1,-1127 5200.1,-1127 5200.1,-1139 5200.1,-1139 5200.1,-1145 5194.1,-1151 5188.1,-1151"/>
+<text text-anchor="middle" x="5173.1" y="-1129.3" font-family="sans-serif" font-size="14.00">EKF</text>
+</g>
+<!-- tf -->
+<g id="v_tf" class="node">
+<title>tf</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="5442" cy="-1182" rx="178.8" ry="31.23"/>
+<text text-anchor="middle" x="5442" y="-1185.8" font-family="sans-serif" font-size="14.00">/tf</text>
+<text text-anchor="middle" x="5442" y="-1170.8" font-family="sans-serif" font-size="14.00">TFMessage · Multiple broadcasters</text>
+</g>
+<!-- ekf&#45;&gt;tf -->
+<g id="e_23" class="edge">
+<title>ekf&#45;&gt;tf</title>
+<path fill="none" stroke="#819499" d="M5200.18,-1137.79C5226.46,-1142.61 5269.05,-1150.43 5311.16,-1158.16"/>
+<polygon fill="#819499" stroke="#819499" points="5310.85,-1160.6 5318.18,-1159.45 5311.74,-1155.78 5310.85,-1160.6"/>
+</g>
+<!-- slam -->
+<g id="v_slam" class="node">
+<title>slam</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M1738.93,-1449C1738.93,-1449 1646.93,-1449 1646.93,-1449 1640.93,-1449 1634.93,-1443 1634.93,-1437 1634.93,-1437 1634.93,-1425 1634.93,-1425 1634.93,-1419 1640.93,-1413 1646.93,-1413 1646.93,-1413 1738.93,-1413 1738.93,-1413 1744.93,-1413 1750.93,-1419 1750.93,-1425 1750.93,-1425 1750.93,-1437 1750.93,-1437 1750.93,-1443 1744.93,-1449 1738.93,-1449"/>
+<text text-anchor="middle" x="1692.93" y="-1427.3" font-family="sans-serif" font-size="14.00">SLAM Toolbox</text>
+</g>
+<!-- map -->
+<g id="v_map" class="node">
+<title>map</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="2115.28" cy="-1502" rx="204.21" ry="31.23"/>
+<text text-anchor="middle" x="2115.28" y="-1505.8" font-family="sans-serif" font-size="14.00">/map</text>
+<text text-anchor="middle" x="2115.28" y="-1490.8" font-family="sans-serif" font-size="14.00">OccupancyGrid · External SLAM settings</text>
+</g>
+<!-- slam&#45;&gt;map -->
+<g id="e_19" class="edge">
+<title>slam&#45;&gt;map</title>
+<path fill="none" stroke="#819499" d="M1751.24,-1444.02C1762.71,-1446.46 1774.68,-1448.91 1785.93,-1451 1841.95,-1461.43 1903.62,-1471.4 1958.25,-1479.72"/>
+<polygon fill="#819499" stroke="#819499" points="1957.93,-1482.15 1965.22,-1480.78 1958.66,-1477.31 1957.93,-1482.15"/>
+</g>
+<!-- slam&#45;&gt;tf -->
+<g id="e_24" class="edge">
+<title>slam&#45;&gt;tf</title>
+<path fill="none" stroke="#819499" d="M1751.04,-1431C1831.9,-1431 1984.38,-1431 2114.28,-1431 2114.28,-1431 2114.28,-1431 4614.06,-1431 4910.72,-1431 5242.79,-1282.26 5378.32,-1214.7"/>
+<polygon fill="#819499" stroke="#819499" points="5379.46,-1216.87 5384.63,-1211.54 5377.27,-1212.48 5379.46,-1216.87"/>
+</g>
+<!-- bt -->
+<g id="v_bt" class="node">
+<title>bt</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M3287.16,-1164C3287.16,-1164 3204.16,-1164 3204.16,-1164 3198.16,-1164 3192.16,-1158 3192.16,-1152 3192.16,-1152 3192.16,-1140 3192.16,-1140 3192.16,-1134 3198.16,-1128 3204.16,-1128 3204.16,-1128 3287.16,-1128 3287.16,-1128 3293.16,-1128 3299.16,-1134 3299.16,-1140 3299.16,-1140 3299.16,-1152 3299.16,-1152 3299.16,-1158 3293.16,-1164 3287.16,-1164"/>
+<text text-anchor="middle" x="3245.66" y="-1142.3" font-family="sans-serif" font-size="14.00">BT navigator</text>
+</g>
+<!-- beh -->
+<g id="v_beh" class="node">
+<title>beh</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M3599.66,-984C3599.66,-984 3494.66,-984 3494.66,-984 3488.66,-984 3482.66,-978 3482.66,-972 3482.66,-972 3482.66,-960 3482.66,-960 3482.66,-954 3488.66,-948 3494.66,-948 3494.66,-948 3599.66,-948 3599.66,-948 3605.66,-948 3611.66,-954 3611.66,-960 3611.66,-960 3611.66,-972 3611.66,-972 3611.66,-978 3605.66,-984 3599.66,-984"/>
+<text text-anchor="middle" x="3547.16" y="-962.3" font-family="sans-serif" font-size="14.00">Behavior server</text>
+</g>
+<!-- bt&#45;&gt;beh -->
+<g id="e_39" class="edge">
+<title>bt&#45;&gt;beh</title>
+<path fill="none" stroke="#819499" d="M3276.81,-1127.87C3287.23,-1121.6 3298.97,-1114.5 3309.66,-1108 3323.47,-1099.6 3326.84,-1097.37 3340.66,-1089 3399.69,-1053.25 3468.56,-1012.15 3509.7,-987.67"/>
+<polygon fill="#819499" stroke="#819499" points="3511.05,-989.72 3515.81,-984.03 3508.54,-985.51 3511.05,-989.72"/>
+<text text-anchor="middle" x="3383.16" y="-1092" font-family="sans-serif" font-size="10.00" fill="#35515a">requests recovery</text>
+</g>
+<!-- path -->
+<g id="v_path" class="node">
+<title>path</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M3625.66,-1270C3625.66,-1270 3468.66,-1270 3468.66,-1270 3462.66,-1270 3456.66,-1264 3456.66,-1258 3456.66,-1258 3456.66,-1246 3456.66,-1246 3456.66,-1240 3462.66,-1234 3468.66,-1234 3468.66,-1234 3625.66,-1234 3625.66,-1234 3631.66,-1234 3637.66,-1240 3637.66,-1246 3637.66,-1246 3637.66,-1258 3637.66,-1258 3637.66,-1264 3631.66,-1270 3625.66,-1270"/>
+<text text-anchor="middle" x="3547.16" y="-1248.3" font-family="sans-serif" font-size="14.00">/compute_path_to_pose</text>
+</g>
+<!-- bt&#45;&gt;path -->
+<g id="e_35" class="edge">
+<title>bt&#45;&gt;path</title>
+<path fill="none" stroke="#819499" d="M3266.31,-1164.27C3284.29,-1179.95 3312.33,-1201.87 3340.66,-1214 3374.67,-1228.56 3414.18,-1237.55 3449.42,-1243.1"/>
+<polygon fill="#819499" stroke="#819499" points="3449.12,-1245.53 3456.41,-1244.16 3449.86,-1240.69 3449.12,-1245.53"/>
+</g>
+<!-- follow -->
+<g id="v_follow" class="node">
+<title>follow</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M3588.16,-1100C3588.16,-1100 3506.16,-1100 3506.16,-1100 3500.16,-1100 3494.16,-1094 3494.16,-1088 3494.16,-1088 3494.16,-1076 3494.16,-1076 3494.16,-1070 3500.16,-1064 3506.16,-1064 3506.16,-1064 3588.16,-1064 3588.16,-1064 3594.16,-1064 3600.16,-1070 3600.16,-1076 3600.16,-1076 3600.16,-1088 3600.16,-1088 3600.16,-1094 3594.16,-1100 3588.16,-1100"/>
+<text text-anchor="middle" x="3547.16" y="-1078.3" font-family="sans-serif" font-size="14.00">/follow_path</text>
+</g>
+<!-- bt&#45;&gt;follow -->
+<g id="e_37" class="edge">
+<title>bt&#45;&gt;follow</title>
+<path fill="none" stroke="#819499" d="M3299.3,-1133.4C3312.77,-1130.26 3327.24,-1126.94 3340.66,-1124 3389.93,-1113.2 3446.03,-1101.8 3487.15,-1093.6"/>
+<polygon fill="#819499" stroke="#819499" points="3487.75,-1095.98 3494.14,-1092.21 3486.79,-1091.17 3487.75,-1095.98"/>
+</g>
+<!-- plan -->
+<g id="v_plan" class="node">
+<title>plan</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M5801.4,-1504C5801.4,-1504 5703.4,-1504 5703.4,-1504 5697.4,-1504 5691.4,-1498 5691.4,-1492 5691.4,-1492 5691.4,-1480 5691.4,-1480 5691.4,-1474 5697.4,-1468 5703.4,-1468 5703.4,-1468 5801.4,-1468 5801.4,-1468 5807.4,-1468 5813.4,-1474 5813.4,-1480 5813.4,-1480 5813.4,-1492 5813.4,-1492 5813.4,-1498 5807.4,-1504 5801.4,-1504"/>
+<text text-anchor="middle" x="5752.4" y="-1482.3" font-family="sans-serif" font-size="14.00">Planner server</text>
+</g>
+<!-- ctrl -->
+<g id="v_ctrl" class="node">
+<title>ctrl</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M5808.9,-1008C5808.9,-1008 5695.9,-1008 5695.9,-1008 5689.9,-1008 5683.9,-1002 5683.9,-996 5683.9,-996 5683.9,-984 5683.9,-984 5683.9,-978 5689.9,-972 5695.9,-972 5695.9,-972 5808.9,-972 5808.9,-972 5814.9,-972 5820.9,-978 5820.9,-984 5820.9,-984 5820.9,-996 5820.9,-996 5820.9,-1002 5814.9,-1008 5808.9,-1008"/>
+<text text-anchor="middle" x="5752.4" y="-986.3" font-family="sans-serif" font-size="14.00">Controller server</text>
+</g>
+<!-- ctrl&#45;&gt;cmd -->
+<g id="e_56" class="edge">
+<title>ctrl&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M5746.79,-971.9C5736.25,-933.72 5706.99,-844.01 5652.9,-790 5579.37,-716.57 5546.92,-687 5443,-687 4203.02,-687 4203.02,-687 4203.02,-687 4167.52,-687 4129.67,-686.5 4093.24,-685.77"/>
+<polygon fill="#819499" stroke="#819499" points="4093.02,-683.32 4085.97,-685.63 4092.92,-688.22 4093.02,-683.32"/>
+</g>
+<!-- beh&#45;&gt;cmd -->
+<g id="e_57" class="edge">
+<title>beh&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M3570.53,-947.89C3628.09,-901.28 3782.15,-776.52 3857.97,-715.12"/>
+<polygon fill="#819499" stroke="#819499" points="3859.83,-716.76 3863.73,-710.45 3856.75,-712.96 3859.83,-716.76"/>
+</g>
+<!-- life -->
+<g id="v_life" class="node">
+<title>life</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M2937.65,-1290C2937.65,-1290 2816.65,-1290 2816.65,-1290 2810.65,-1290 2804.65,-1284 2804.65,-1278 2804.65,-1278 2804.65,-1266 2804.65,-1266 2804.65,-1260 2810.65,-1254 2816.65,-1254 2816.65,-1254 2937.65,-1254 2937.65,-1254 2943.65,-1254 2949.65,-1260 2949.65,-1266 2949.65,-1266 2949.65,-1278 2949.65,-1278 2949.65,-1284 2943.65,-1290 2937.65,-1290"/>
+<text text-anchor="middle" x="2877.15" y="-1268.3" font-family="sans-serif" font-size="14.00">Lifecycle manager</text>
+</g>
+<!-- life&#45;&gt;bt -->
+<g id="e_31" class="edge">
+<title>life&#45;&gt;bt</title>
+<path fill="none" stroke="#819499" d="M2930.66,-1253.95C2998.16,-1230.74 3115.03,-1190.56 3185.57,-1166.32"/>
+<polygon fill="#819499" stroke="#819499" points="3186.43,-1168.61 3192.25,-1164.02 3184.83,-1163.98 3186.43,-1168.61"/>
+<text text-anchor="middle" x="3109.66" y="-1208" font-family="sans-serif" font-size="10.00" fill="#35515a">manages lifecycle</text>
+</g>
+<!-- life&#45;&gt;plan -->
+<g id="e_32" class="edge">
+<title>life&#45;&gt;plan</title>
+<path fill="none" stroke="#819499" d="M2915.13,-1290.05C2980.15,-1320.07 3119.9,-1377 3244.66,-1377 3244.66,-1377 3244.66,-1377 4614.06,-1377 4825.39,-1377 5472.87,-1452.51 5684.03,-1477.84"/>
+<polygon fill="#819499" stroke="#819499" points="5683.82,-1480.28 5691.06,-1478.68 5684.4,-1475.41 5683.82,-1480.28"/>
+<text text-anchor="middle" x="4450.54" y="-1380" font-family="sans-serif" font-size="10.00" fill="#35515a">manages lifecycle</text>
+</g>
+<!-- life&#45;&gt;ctrl -->
+<g id="e_33" class="edge">
+<title>life&#45;&gt;ctrl</title>
+<path fill="none" stroke="#819499" d="M2949.85,-1285.12C3023.54,-1297.44 3141.71,-1314 3244.66,-1314 3244.66,-1314 3244.66,-1314 4451.54,-1314 4758.3,-1314 5536.83,-1280.07 5620.9,-1226 5697.84,-1176.52 5733.35,-1065.09 5745.86,-1015.1"/>
+<polygon fill="#819499" stroke="#819499" points="5748.27,-1015.57 5747.54,-1008.19 5743.5,-1014.41 5748.27,-1015.57"/>
+<text text-anchor="middle" x="4450.54" y="-1317" font-family="sans-serif" font-size="10.00" fill="#35515a">manages lifecycle</text>
+</g>
+<!-- life&#45;&gt;beh -->
+<g id="e_34" class="edge">
+<title>life&#45;&gt;beh</title>
+<path fill="none" stroke="#819499" d="M2907.38,-1253.89C2978.89,-1210.27 3169.32,-1098.06 3340.66,-1032 3385.28,-1014.8 3436.49,-998.34 3476.62,-986.17"/>
+<polygon fill="#819499" stroke="#819499" points="3477.48,-988.47 3483.47,-984.1 3476.06,-983.78 3477.48,-988.47"/>
+<text text-anchor="middle" x="3245.66" y="-1102" font-family="sans-serif" font-size="10.00" fill="#35515a">manages lifecycle</text>
+</g>
+<!-- base -->
+<g id="v_base" class="node">
+<title>base</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M4244.02,-769C4244.02,-769 4164.02,-769 4164.02,-769 4158.02,-769 4152.02,-763 4152.02,-757 4152.02,-757 4152.02,-745 4152.02,-745 4152.02,-739 4158.02,-733 4164.02,-733 4164.02,-733 4244.02,-733 4244.02,-733 4250.02,-733 4256.02,-739 4256.02,-745 4256.02,-745 4256.02,-757 4256.02,-757 4256.02,-763 4250.02,-769 4244.02,-769"/>
+<text text-anchor="middle" x="4204.02" y="-747.3" font-family="sans-serif" font-size="14.00">Mobile base</text>
+</g>
+<!-- merged -->
+<g id="v_merged" class="node">
+<title>merged</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="4450.54" cy="-771" rx="131.54" ry="31.23"/>
+<text text-anchor="middle" x="4450.54" y="-774.8" font-family="sans-serif" font-size="14.00">/merged_odom</text>
+<text text-anchor="middle" x="4450.54" y="-759.8" font-family="sans-serif" font-size="14.00">Odometry · Input&#45;driven</text>
+</g>
+<!-- base&#45;&gt;merged -->
+<g id="e_6" class="edge">
+<title>base&#45;&gt;merged</title>
+<path fill="none" stroke="#819499" d="M4256.28,-755.19C4274.79,-756.71 4296.63,-758.49 4318.84,-760.31"/>
+<polygon fill="#819499" stroke="#819499" points="4318.88,-762.77 4326.06,-760.9 4319.28,-757.89 4318.88,-762.77"/>
+</g>
+<!-- arm -->
+<g id="v_arm" class="node">
+<title>arm</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M1732.93,-983C1732.93,-983 1652.93,-983 1652.93,-983 1646.93,-983 1640.93,-977 1640.93,-971 1640.93,-971 1640.93,-959 1640.93,-959 1640.93,-953 1646.93,-947 1652.93,-947 1652.93,-947 1732.93,-947 1732.93,-947 1738.93,-947 1744.93,-953 1744.93,-959 1744.93,-959 1744.93,-971 1744.93,-971 1744.93,-977 1738.93,-983 1732.93,-983"/>
+<text text-anchor="middle" x="1692.93" y="-961.3" font-family="sans-serif" font-size="14.00">/xyz_control</text>
+</g>
+<!-- exec -->
+<g id="v_exec" class="node">
+<title>exec</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="2115.28" cy="-549" rx="86.95" ry="31.23"/>
+<text text-anchor="middle" x="2115.28" y="-552.8" font-family="sans-serif" font-size="14.00">/executing_xyz</text>
+<text text-anchor="middle" x="2115.28" y="-537.8" font-family="sans-serif" font-size="14.00">Bool · 2 Hz</text>
+</g>
+<!-- arm&#45;&gt;exec -->
+<g id="e_51" class="edge">
+<title>arm&#45;&gt;exec</title>
+<path fill="none" stroke="#819499" d="M1700.41,-946.62C1721.44,-889.55 1793.32,-713.68 1910.93,-620 1945.21,-592.69 1990.73,-575.51 2030.01,-564.9"/>
+<polygon fill="#819499" stroke="#819499" points="2031.12,-567.14 2037.26,-562.99 2029.87,-562.4 2031.12,-567.14"/>
+</g>
+<!-- pick -->
+<g id="v_pick" class="node">
+<title>pick</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M2169.28,-988C2169.28,-988 2061.28,-988 2061.28,-988 2055.28,-988 2049.28,-982 2049.28,-976 2049.28,-976 2049.28,-964 2049.28,-964 2049.28,-958 2055.28,-952 2061.28,-952 2061.28,-952 2169.28,-952 2169.28,-952 2175.28,-952 2181.28,-958 2181.28,-964 2181.28,-964 2181.28,-976 2181.28,-976 2181.28,-982 2175.28,-988 2169.28,-988"/>
+<text text-anchor="middle" x="2115.28" y="-966.3" font-family="sans-serif" font-size="14.00">/pick_sequential</text>
+</g>
+<!-- arm&#45;&gt;pick -->
+<g id="e_67" class="edge">
+<title>arm&#45;&gt;pick</title>
+<path fill="none" stroke="#819499" d="M1745.05,-958.96C1819.33,-956.04 1957.42,-957.38 2042.05,-961.57"/>
+<polygon fill="#819499" stroke="#819499" points="2041.95,-964.02 2049.06,-961.93 2042.2,-959.12 2041.95,-964.02"/>
+</g>
+<!-- ik -->
+<g id="v_ik" class="node">
+<title>ik</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M2156.28,-926C2156.28,-926 2074.28,-926 2074.28,-926 2068.28,-926 2062.28,-920 2062.28,-914 2062.28,-914 2062.28,-902 2062.28,-902 2062.28,-896 2068.28,-890 2074.28,-890 2074.28,-890 2156.28,-890 2156.28,-890 2162.28,-890 2168.28,-896 2168.28,-902 2168.28,-902 2168.28,-914 2168.28,-914 2168.28,-920 2162.28,-926 2156.28,-926"/>
+<text text-anchor="middle" x="2115.28" y="-904.3" font-family="sans-serif" font-size="14.00">/compute_ik</text>
+</g>
+<!-- arm&#45;&gt;ik -->
+<g id="e_69" class="edge">
+<title>arm&#45;&gt;ik</title>
+<path fill="none" stroke="#819499" d="M1745.05,-958.07C1823.21,-947.47 1972.04,-927.29 2054.88,-916.05"/>
+<polygon fill="#819499" stroke="#819499" points="2055.59,-918.43 2062.2,-915.06 2054.93,-913.58 2055.59,-918.43"/>
+</g>
+<!-- mg -->
+<g id="v_mg" class="node">
+<title>mg</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M2159.28,-1050C2159.28,-1050 2071.28,-1050 2071.28,-1050 2065.28,-1050 2059.28,-1044 2059.28,-1038 2059.28,-1038 2059.28,-1026 2059.28,-1026 2059.28,-1020 2065.28,-1014 2071.28,-1014 2071.28,-1014 2159.28,-1014 2159.28,-1014 2165.28,-1014 2171.28,-1020 2171.28,-1026 2171.28,-1026 2171.28,-1038 2171.28,-1038 2171.28,-1044 2165.28,-1050 2159.28,-1050"/>
+<text text-anchor="middle" x="2115.28" y="-1028.3" font-family="sans-serif" font-size="14.00">/move_action</text>
+</g>
+<!-- arm&#45;&gt;mg -->
+<g id="e_71" class="edge">
+<title>arm&#45;&gt;mg</title>
+<path fill="none" stroke="#819499" d="M1735.84,-983.04C1751.32,-989.02 1769.17,-995.13 1785.93,-999 1877.09,-1020.06 1985.56,-1027.68 2052.16,-1030.44"/>
+<polygon fill="#819499" stroke="#819499" points="2052.18,-1032.89 2059.27,-1030.72 2052.37,-1027.99 2052.18,-1032.89"/>
+</g>
+<!-- gc -->
+<g id="v_gc" class="node">
+<title>gc</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M2221.78,-864C2221.78,-864 2008.78,-864 2008.78,-864 2002.78,-864 1996.78,-858 1996.78,-852 1996.78,-852 1996.78,-840 1996.78,-840 1996.78,-834 2002.78,-828 2008.78,-828 2008.78,-828 2221.78,-828 2221.78,-828 2227.78,-828 2233.78,-834 2233.78,-840 2233.78,-840 2233.78,-852 2233.78,-852 2233.78,-858 2227.78,-864 2221.78,-864"/>
+<text text-anchor="middle" x="2115.28" y="-842.3" font-family="sans-serif" font-size="14.00">/gripper_controller/gripper_cmd</text>
+</g>
+<!-- arm&#45;&gt;gc -->
+<g id="e_73" class="edge">
+<title>arm&#45;&gt;gc</title>
+<path fill="none" stroke="#819499" d="M1731.02,-946.83C1773.5,-926.77 1845.66,-894.94 1910.93,-877 1936.06,-870.09 1963.39,-864.6 1989.62,-860.29"/>
+<polygon fill="#819499" stroke="#819499" points="1990.1,-862.69 1996.62,-859.16 1989.32,-857.85 1990.1,-862.69"/>
+</g>
+<!-- move -->
+<g id="v_move" class="node">
+<title>move</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M2583.14,-977C2583.14,-977 2452.14,-977 2452.14,-977 2446.14,-977 2440.14,-971 2440.14,-965 2440.14,-965 2440.14,-953 2440.14,-953 2440.14,-947 2446.14,-941 2452.14,-941 2452.14,-941 2583.14,-941 2583.14,-941 2589.14,-941 2595.14,-947 2595.14,-953 2595.14,-953 2595.14,-965 2595.14,-965 2595.14,-971 2589.14,-977 2583.14,-977"/>
+<text text-anchor="middle" x="2517.64" y="-955.3" font-family="sans-serif" font-size="14.00">MoveIt move_group</text>
+</g>
+<!-- traj -->
+<g id="v_traj" class="node">
+<title>traj</title>
+<path fill="#f1e4f2" stroke="#90a5a9" d="M3007.65,-931C3007.65,-931 2746.65,-931 2746.65,-931 2740.65,-931 2734.65,-925 2734.65,-919 2734.65,-919 2734.65,-907 2734.65,-907 2734.65,-901 2740.65,-895 2746.65,-895 2746.65,-895 3007.65,-895 3007.65,-895 3013.65,-895 3019.65,-901 3019.65,-907 3019.65,-907 3019.65,-919 3019.65,-919 3019.65,-925 3013.65,-931 3007.65,-931"/>
+<text text-anchor="middle" x="2877.15" y="-909.3" font-family="sans-serif" font-size="14.00">/hand_controller/follow_joint_trajectory</text>
+</g>
+<!-- move&#45;&gt;traj -->
+<g id="e_75" class="edge">
+<title>move&#45;&gt;traj</title>
+<path fill="none" stroke="#819499" d="M2595.33,-949.13C2634.36,-944.11 2683.16,-937.83 2729.07,-931.92"/>
+<polygon fill="#819499" stroke="#819499" points="2729.49,-934.34 2736.12,-931.02 2728.86,-929.48 2729.49,-934.34"/>
+</g>
+<!-- hand -->
+<g id="v_hand" class="node">
+<title>hand</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M3297.66,-931C3297.66,-931 3193.66,-931 3193.66,-931 3187.66,-931 3181.66,-925 3181.66,-919 3181.66,-919 3181.66,-907 3181.66,-907 3181.66,-901 3187.66,-895 3193.66,-895 3193.66,-895 3297.66,-895 3297.66,-895 3303.66,-895 3309.66,-901 3309.66,-907 3309.66,-907 3309.66,-919 3309.66,-919 3309.66,-925 3303.66,-931 3297.66,-931"/>
+<text text-anchor="middle" x="3245.66" y="-909.3" font-family="sans-serif" font-size="14.00">Hand controller</text>
+</g>
+<!-- grip -->
+<g id="v_grip" class="node">
+<title>grip</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M2577.64,-864C2577.64,-864 2457.64,-864 2457.64,-864 2451.64,-864 2445.64,-858 2445.64,-852 2445.64,-852 2445.64,-840 2445.64,-840 2445.64,-834 2451.64,-828 2457.64,-828 2457.64,-828 2577.64,-828 2577.64,-828 2583.64,-828 2589.64,-834 2589.64,-840 2589.64,-840 2589.64,-852 2589.64,-852 2589.64,-858 2583.64,-864 2577.64,-864"/>
+<text text-anchor="middle" x="2517.64" y="-842.3" font-family="sans-serif" font-size="14.00">Gripper controller</text>
+</g>
+<!-- js -->
+<g id="v_js" class="node">
+<title>js</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M919.77,-1170C919.77,-1170 770.77,-1170 770.77,-1170 764.77,-1170 758.77,-1164 758.77,-1158 758.77,-1158 758.77,-1146 758.77,-1146 758.77,-1140 764.77,-1134 770.77,-1134 770.77,-1134 919.77,-1134 919.77,-1134 925.77,-1134 931.77,-1140 931.77,-1146 931.77,-1146 931.77,-1158 931.77,-1158 931.77,-1164 925.77,-1170 919.77,-1170"/>
+<text text-anchor="middle" x="845.27" y="-1148.3" font-family="sans-serif" font-size="14.00">Joint state broadcaster</text>
+</g>
+<!-- joint -->
+<g id="v_joint" class="node">
+<title>joint</title>
+<ellipse fill="#fff3d4" stroke="#90a5a9" cx="1235.85" cy="-1152" rx="172.57" ry="31.23"/>
+<text text-anchor="middle" x="1235.85" y="-1155.8" font-family="sans-serif" font-size="14.00">/joint_states</text>
+<text text-anchor="middle" x="1235.85" y="-1140.8" font-family="sans-serif" font-size="14.00">JointState · Controller&#45;dependent</text>
+</g>
+<!-- js&#45;&gt;joint -->
+<g id="e_63" class="edge">
+<title>js&#45;&gt;joint</title>
+<path fill="none" stroke="#819499" d="M932.02,-1152C968.65,-1152 1012.85,-1152 1056.03,-1152"/>
+<polygon fill="#819499" stroke="#819499" points="1056.23,-1154.45 1063.23,-1152 1056.23,-1149.55 1056.23,-1154.45"/>
+</g>
+<!-- driver -->
+<g id="v_driver" class="node">
+<title>driver</title>
+<path fill="#d7efea" stroke="#90a5a9" d="M1736.93,-1140C1736.93,-1140 1648.93,-1140 1648.93,-1140 1642.93,-1140 1636.93,-1134 1636.93,-1128 1636.93,-1128 1636.93,-1116 1636.93,-1116 1636.93,-1110 1642.93,-1104 1648.93,-1104 1648.93,-1104 1736.93,-1104 1736.93,-1104 1742.93,-1104 1748.93,-1110 1748.93,-1116 1748.93,-1116 1748.93,-1128 1748.93,-1128 1748.93,-1134 1742.93,-1140 1736.93,-1140"/>
+<text text-anchor="middle" x="1692.93" y="-1118.3" font-family="sans-serif" font-size="14.00">RoArm driver</text>
+</g>
+<!-- rgb&#45;&gt;col -->
+<g id="e_1" class="edge">
+<title>rgb&#45;&gt;col</title>
+<path fill="none" stroke="#819499" d="M598.24,-741.08C665.96,-747.12 742.1,-753.9 791.49,-758.3"/>
+<polygon fill="#819499" stroke="#819499" points="791.39,-760.75 798.58,-758.93 791.83,-755.87 791.39,-760.75"/>
+</g>
+<!-- z&#45;&gt;col -->
+<g id="e_3" class="edge">
+<title>z&#45;&gt;col</title>
+<path fill="none" stroke="#819499" d="M575.34,-971.91C596.83,-965.88 618.46,-958.08 637.77,-948 717.68,-906.28 791.19,-826.58 824.89,-786.81"/>
+<polygon fill="#819499" stroke="#819499" points="826.95,-788.18 829.57,-781.24 823.2,-785.02 826.95,-788.18"/>
+</g>
+<!-- merged&#45;&gt;odo -->
+<g id="e_7" class="edge">
+<title>merged&#45;&gt;odo</title>
+<path fill="none" stroke="#819499" d="M4499.16,-799.94C4547.25,-829.16 4620.47,-873.64 4663.97,-900.07"/>
+<polygon fill="#819499" stroke="#819499" points="4662.91,-902.29 4670.16,-903.83 4665.45,-898.11 4662.91,-902.29"/>
+</g>
+<!-- odom&#45;&gt;col -->
+<g id="e_10" class="edge">
+<title>odom&#45;&gt;col</title>
+<path fill="none" stroke="#819499" d="M4822.67,-1038.54C4689.26,-1032.37 4474.03,-1024 4288.02,-1024 3675.66,-1024 3675.66,-1024 3675.66,-1024 3249.25,-1024 3136.99,-980.33 2716.64,-1052 2534.8,-1083 2502.44,-1148.32 2319.64,-1173 1937.76,-1224.57 1838.24,-1190.89 1452.93,-1196 1259.99,-1198.56 1178.48,-1304.29 1018.77,-1196 876.96,-1099.85 851.72,-866.56 847.24,-788.74"/>
+<polygon fill="#819499" stroke="#819499" points="849.66,-788.15 846.84,-781.29 844.77,-788.41 849.66,-788.15"/>
+</g>
+<!-- odom&#45;&gt;ekf -->
+<g id="e_9" class="edge">
+<title>odom&#45;&gt;ekf</title>
+<path fill="none" stroke="#819499" d="M5031.55,-1069.72C5048.71,-1075.62 5066.64,-1082.19 5083.1,-1089 5102.23,-1096.91 5122.99,-1107.08 5139.65,-1115.65"/>
+<polygon fill="#819499" stroke="#819499" points="5138.71,-1117.92 5146.05,-1118.97 5140.96,-1113.57 5138.71,-1117.92"/>
+</g>
+<!-- odom&#45;&gt;bt -->
+<g id="e_11" class="edge">
+<title>odom&#45;&gt;bt</title>
+<path fill="none" stroke="#819499" d="M4844.9,-1063.26C4771.41,-1075.2 4671.07,-1090.02 4582.06,-1098 4090.73,-1142.03 3494.28,-1146.03 3306.33,-1146.13"/>
+<polygon fill="#819499" stroke="#819499" points="3306.28,-1143.68 3299.28,-1146.13 3306.28,-1148.58 3306.28,-1143.68"/>
+</g>
+<!-- im&#45;&gt;ekf -->
+<g id="e_13" class="edge">
+<title>im&#45;&gt;ekf</title>
+<path fill="none" stroke="#819499" d="M5037.46,-1133C5072.75,-1133 5111.66,-1133 5138.54,-1133"/>
+<polygon fill="#819499" stroke="#819499" points="5138.79,-1135.45 5145.79,-1133 5138.79,-1130.55 5138.79,-1135.45"/>
+</g>
+<!-- scan&#45;&gt;col -->
+<g id="e_15" class="edge">
+<title>scan&#45;&gt;col</title>
+<path fill="none" stroke="#819499" d="M472.51,-1305.19C542.39,-1203.28 765.18,-878.34 827.77,-787.06"/>
+<polygon fill="#819499" stroke="#819499" points="829.89,-788.3 831.83,-781.14 825.85,-785.53 829.89,-788.3"/>
+</g>
+<!-- scan&#45;&gt;slam -->
+<g id="e_16" class="edge">
+<title>scan&#45;&gt;slam</title>
+<path fill="none" stroke="#819499" d="M596.42,-1347.11C866.49,-1367.79 1436.38,-1411.43 1627.73,-1426.08"/>
+<polygon fill="#819499" stroke="#819499" points="1627.76,-1428.54 1634.92,-1426.63 1628.13,-1423.66 1627.76,-1428.54"/>
+</g>
+<!-- scan&#45;&gt;plan -->
+<g id="e_17" class="edge">
+<title>scan&#45;&gt;plan</title>
+<path fill="none" stroke="#819499" d="M475.49,-1366.86C531.96,-1435.35 680.45,-1594 844.27,-1594 844.27,-1594 844.27,-1594 5443,-1594 5523.5,-1594 5545.35,-1587.78 5620.9,-1560 5656.43,-1546.94 5693.68,-1524.85 5719.25,-1508.2"/>
+<polygon fill="#819499" stroke="#819499" points="5720.66,-1510.2 5725.16,-1504.31 5717.97,-1506.11 5720.66,-1510.2"/>
+</g>
+<!-- scan&#45;&gt;ctrl -->
+<g id="e_18" class="edge">
+<title>scan&#45;&gt;ctrl</title>
+<path fill="none" stroke="#819499" d="M595.35,-1324.25C910.1,-1297.17 1682.33,-1223.17 2319.64,-1101 2368.34,-1091.66 2379.46,-1084.74 2427.64,-1073 2555.64,-1041.8 2586.59,-1028.09 2716.64,-1007 2784.03,-996.07 4725.68,-810 4788.06,-810 4788.06,-810 4788.06,-810 5443,-810 5565.92,-810 5683.43,-917.98 5730.18,-966.67"/>
+<polygon fill="#819499" stroke="#819499" points="5728.41,-968.36 5735,-971.75 5731.96,-964.99 5728.41,-968.36"/>
+</g>
+<!-- map&#45;&gt;mission -->
+<g id="e_20" class="edge">
+<title>map&#45;&gt;mission</title>
+<path fill="none" stroke="#819499" d="M2130.96,-1470.98C2164.76,-1399.35 2250.53,-1216.81 2319.64,-1063 2368.91,-953.34 2373.01,-922.09 2427.64,-815 2451.13,-768.94 2482.65,-717.5 2501.18,-688.12"/>
+<polygon fill="#819499" stroke="#819499" points="2503.26,-689.42 2504.94,-682.19 2499.12,-686.79 2503.26,-689.42"/>
+</g>
+<!-- map&#45;&gt;plan -->
+<g id="e_21" class="edge">
+<title>map&#45;&gt;plan</title>
+<path fill="none" stroke="#819499" d="M2266.15,-1523C2341.2,-1531.79 2433.55,-1540 2516.64,-1540 2516.64,-1540 2516.64,-1540 5443,-1540 5527.14,-1540 5622.27,-1520.26 5684.35,-1504.65"/>
+<polygon fill="#819499" stroke="#819499" points="5685.2,-1506.96 5691.38,-1502.86 5683.99,-1502.21 5685.2,-1506.96"/>
+</g>
+<!-- map&#45;&gt;ctrl -->
+<g id="e_22" class="edge">
+<title>map&#45;&gt;ctrl</title>
+<path fill="none" stroke="#819499" d="M2305.61,-1490.66C2372.29,-1487.54 2447.77,-1485 2516.64,-1485 2516.64,-1485 2516.64,-1485 4614.06,-1485 4842.71,-1485 5435.4,-1406.68 5620.9,-1273 5708.91,-1209.58 5739.11,-1071.91 5748.07,-1015.2"/>
+<polygon fill="#819499" stroke="#819499" points="5750.52,-1015.35 5749.15,-1008.06 5745.68,-1014.61 5750.52,-1015.35"/>
+</g>
+<!-- tf&#45;&gt;mission -->
+<g id="e_25" class="edge">
+<title>tf&#45;&gt;mission</title>
+<path fill="none" stroke="#819499" d="M5390.08,-1152.13C5279.45,-1089.13 5006.99,-944.08 4757.06,-891 3832.07,-694.53 3571.39,-848.47 2638.64,-693 2614.22,-688.93 2587.41,-682.63 2565.33,-676.94"/>
+<polygon fill="#819499" stroke="#819499" points="2565.73,-674.51 2558.34,-675.12 2564.5,-679.25 2565.73,-674.51"/>
+</g>
+<!-- tf&#45;&gt;bt -->
+<g id="e_26" class="edge">
+<title>tf&#45;&gt;bt</title>
+<path fill="none" stroke="#819499" d="M5290.85,-1198.73C5252.81,-1201.77 5212,-1204 5174.1,-1204 4788.06,-1204 4788.06,-1204 4788.06,-1204 4565.77,-1204 4510.3,-1194 4288.02,-1194 3546.16,-1194 3546.16,-1194 3546.16,-1194 3462.16,-1194 3366.56,-1175.36 3306.43,-1161.32"/>
+<polygon fill="#819499" stroke="#819499" points="3306.65,-1158.85 3299.28,-1159.63 3305.52,-1163.62 3306.65,-1158.85"/>
+</g>
+<!-- tf&#45;&gt;plan -->
+<g id="e_27" class="edge">
+<title>tf&#45;&gt;plan</title>
+<path fill="none" stroke="#819499" d="M5474.27,-1212.82C5536.13,-1273.8 5672.9,-1408.61 5727.86,-1462.79"/>
+<polygon fill="#819499" stroke="#819499" points="5726.21,-1464.61 5732.91,-1467.78 5729.65,-1461.12 5726.21,-1464.61"/>
+</g>
+<!-- tf&#45;&gt;ctrl -->
+<g id="e_28" class="edge">
+<title>tf&#45;&gt;ctrl</title>
+<path fill="none" stroke="#819499" d="M5491.19,-1152C5553.5,-1113.21 5660.58,-1046.54 5715.94,-1012.07"/>
+<polygon fill="#819499" stroke="#819499" points="5717.46,-1014.02 5722.11,-1008.24 5714.87,-1009.86 5717.46,-1014.02"/>
+</g>
+<!-- navgoal&#45;&gt;bt -->
+<g id="e_30" class="edge">
+<title>navgoal&#45;&gt;bt</title>
+<path fill="none" stroke="#819499" d="M2948.82,-1095.15C3017.46,-1106.95 3120.51,-1124.66 3185.1,-1135.76"/>
+<polygon fill="#819499" stroke="#819499" points="3184.69,-1138.18 3192.01,-1136.95 3185.52,-1133.35 3184.69,-1138.18"/>
+</g>
+<!-- path&#45;&gt;plan -->
+<g id="e_36" class="edge">
+<title>path&#45;&gt;plan</title>
+<path fill="none" stroke="#819499" d="M3637.79,-1250.42C3709.18,-1249.31 3811.66,-1248 3901.34,-1248 3901.34,-1248 3901.34,-1248 4288.02,-1248 4833.3,-1248 5478.22,-1410.98 5684.48,-1467.2"/>
+<polygon fill="#819499" stroke="#819499" points="5683.93,-1469.59 5691.33,-1469.07 5685.23,-1464.87 5683.93,-1469.59"/>
+</g>
+<!-- follow&#45;&gt;ctrl -->
+<g id="e_38" class="edge">
+<title>follow&#45;&gt;ctrl</title>
+<path fill="none" stroke="#819499" d="M3600.22,-1081.04C3669.11,-1079.86 3794.34,-1078 3901.34,-1078 3901.34,-1078 3901.34,-1078 4288.02,-1078 4658.06,-1078 4744.06,-974 5114.1,-974 5114.1,-974 5114.1,-974 5443,-974 5522.89,-974 5614.26,-979.42 5676.68,-983.95"/>
+<polygon fill="#819499" stroke="#819499" points="5676.61,-986.4 5683.77,-984.47 5676.97,-981.52 5676.61,-986.4"/>
+</g>
+<!-- cancel&#45;&gt;mission -->
+<g id="e_41" class="edge">
+<title>cancel&#45;&gt;mission</title>
+<path fill="none" stroke="#819499" d="M1300.18,-580.2C1470.64,-519.91 1951.19,-374.86 2319.64,-505 2396.15,-532.02 2464.76,-602.77 2497.08,-640.11"/>
+<polygon fill="#819499" stroke="#819499" points="2495.54,-642.08 2501.95,-645.81 2499.26,-638.9 2495.54,-642.08"/>
+</g>
+<!-- ack&#45;&gt;col -->
+<g id="e_43" class="edge">
+<title>ack&#45;&gt;col</title>
+<path fill="none" stroke="#819499" d="M2801.07,-440.15C2729.36,-418.66 2617.83,-391 2518.64,-391 1234.85,-391 1234.85,-391 1234.85,-391 1138.07,-391 1102.9,-370.16 1018.77,-418 898.25,-486.53 859.85,-669.84 849.56,-737.47"/>
+<polygon fill="#819499" stroke="#819499" points="847.08,-737.48 848.49,-744.76 851.93,-738.19 847.08,-737.48"/>
+</g>
+<!-- resume&#45;&gt;mission -->
+<g id="e_45" class="edge">
+<title>resume&#45;&gt;mission</title>
+<path fill="none" stroke="#819499" d="M2228.6,-664C2308.24,-664 2411.01,-664 2469.8,-664"/>
+<polygon fill="#819499" stroke="#819499" points="2470.09,-666.45 2477.09,-664 2470.09,-661.55 2470.09,-666.45"/>
+</g>
+<!-- det&#45;&gt;arm -->
+<g id="e_48" class="edge">
+<title>det&#45;&gt;arm</title>
+<path fill="none" stroke="#819499" d="M1389.02,-972.32C1472.82,-970.3 1571.99,-967.9 1633.44,-966.41"/>
+<polygon fill="#819499" stroke="#819499" points="1633.81,-968.86 1640.75,-966.24 1633.69,-963.96 1633.81,-968.86"/>
+</g>
+<!-- stop&#45;&gt;arm -->
+<g id="e_50" class="edge">
+<title>stop&#45;&gt;arm</title>
+<path fill="none" stroke="#819499" d="M1323.87,-487.62C1366.38,-503.38 1416.15,-526.97 1452.93,-560 1579.49,-673.65 1658.35,-870.56 1683.32,-939.94"/>
+<polygon fill="#819499" stroke="#819499" points="1681.05,-940.85 1685.71,-946.62 1685.67,-939.21 1681.05,-940.85"/>
+</g>
+<!-- exec&#45;&gt;col -->
+<g id="e_52" class="edge">
+<title>exec&#45;&gt;col</title>
+<path fill="none" stroke="#819499" d="M2030.87,-541.05C1806.95,-521.1 1197.56,-476.21 1018.77,-560 938.34,-597.69 881.5,-693.08 858.12,-738.39"/>
+<polygon fill="#819499" stroke="#819499" points="855.91,-737.34 854.92,-744.69 860.27,-739.56 855.91,-737.34"/>
+</g>
+<!-- exec&#45;&gt;mission -->
+<g id="e_53" class="edge">
+<title>exec&#45;&gt;mission</title>
+<path fill="none" stroke="#819499" d="M2183.75,-568.38C2264.97,-591.71 2399.25,-630.28 2469.89,-650.57"/>
+<polygon fill="#819499" stroke="#819499" points="2469.53,-653.02 2476.93,-652.6 2470.88,-648.31 2469.53,-653.02"/>
+</g>
+<!-- picking -->
+<g id="v_picking" class="node">
+<title>picking</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M2569.14,-338C2569.14,-338 2466.14,-338 2466.14,-338 2460.14,-338 2454.14,-332 2454.14,-326 2454.14,-326 2454.14,-314 2454.14,-314 2454.14,-308 2460.14,-302 2466.14,-302 2466.14,-302 2569.14,-302 2569.14,-302 2575.14,-302 2581.14,-308 2581.14,-314 2581.14,-314 2581.14,-326 2581.14,-326 2581.14,-332 2575.14,-338 2569.14,-338"/>
+<text text-anchor="middle" x="2517.64" y="-316.3" font-family="sans-serif" font-size="14.00">Arm executing?</text>
+</g>
+<!-- exec&#45;&gt;picking -->
+<g id="e_102" class="edge">
+<title>exec&#45;&gt;picking</title>
+<path fill="none" stroke="#819499" d="M2162.21,-522.73C2241.96,-477.11 2404.59,-384.09 2478.52,-341.8"/>
+<polygon fill="#819499" stroke="#819499" points="2480.11,-343.72 2484.97,-338.11 2477.68,-339.46 2480.11,-343.72"/>
+<text text-anchor="middle" x="2373.64" y="-416" font-family="sans-serif" font-size="10.00" fill="#35515a">status</text>
+</g>
+<!-- cmd&#45;&gt;base -->
+<g id="e_58" class="edge">
+<title>cmd&#45;&gt;base</title>
+<path fill="none" stroke="#819499" d="M4010.68,-705.43C4055.9,-716.15 4106.75,-728.19 4144.8,-737.21"/>
+<polygon fill="#819499" stroke="#819499" points="4144.38,-739.62 4151.75,-738.85 4145.51,-734.86 4144.38,-739.62"/>
+</g>
+<!-- coords&#45;&gt;arm -->
+<g id="e_60" class="edge">
+<title>coords&#45;&gt;arm</title>
+<path fill="none" stroke="#819499" d="M1347.72,-1041.98C1381.53,-1035.12 1418.79,-1027.4 1452.93,-1020 1514.8,-1006.58 1585.42,-990.2 1633.76,-978.82"/>
+<polygon fill="#819499" stroke="#819499" points="1634.48,-981.17 1640.73,-977.18 1633.35,-976.4 1634.48,-981.17"/>
+</g>
+<!-- joint&#45;&gt;arm -->
+<g id="e_64" class="edge">
+<title>joint&#45;&gt;arm</title>
+<path fill="none" stroke="#819499" d="M1390.86,-1138.28C1413.11,-1131.45 1434.64,-1121.73 1452.93,-1108 1476.62,-1090.22 1461.16,-1067.95 1483.93,-1049 1525.43,-1014.47 1550.02,-1033.57 1599.93,-1013 1618.31,-1005.43 1637.94,-995.46 1654.33,-986.58"/>
+<polygon fill="#819499" stroke="#819499" points="1655.71,-988.61 1660.67,-983.1 1653.35,-984.32 1655.71,-988.61"/>
+</g>
+<!-- joint&#45;&gt;move -->
+<g id="e_66" class="edge">
+<title>joint&#45;&gt;move</title>
+<path fill="none" stroke="#819499" d="M1357.13,-1129.77C1434.95,-1116.29 1538.6,-1099.99 1630.93,-1091 1935.83,-1061.3 2024.71,-1145.85 2319.64,-1063 2372.5,-1048.15 2379.01,-1028.51 2427.64,-1003 2442.2,-995.36 2458.26,-987.31 2472.69,-980.21"/>
+<polygon fill="#819499" stroke="#819499" points="2473.99,-982.3 2479.2,-977.02 2471.83,-977.9 2473.99,-982.3"/>
+</g>
+<!-- joint&#45;&gt;driver -->
+<g id="e_65" class="edge">
+<title>joint&#45;&gt;driver</title>
+<path fill="none" stroke="#819499" d="M1398.25,-1141.36C1478.32,-1136.08 1570.35,-1130.01 1629.73,-1126.1"/>
+<polygon fill="#819499" stroke="#819499" points="1629.98,-1128.54 1636.81,-1125.63 1629.66,-1123.65 1629.98,-1128.54"/>
+</g>
+<!-- pick&#45;&gt;arm -->
+<g id="e_68" class="edge">
+<title>pick&#45;&gt;arm</title>
+<path fill="none" stroke="#819499" d="M2049.06,-976.52C1967.85,-978.92 1830.34,-977.19 1752.41,-972.7"/>
+<polygon fill="#819499" stroke="#819499" points="1752.19,-970.23 1745.05,-972.25 1751.89,-975.12 1752.19,-970.23"/>
+</g>
+<!-- ik&#45;&gt;move -->
+<g id="e_70" class="edge">
+<title>ik&#45;&gt;move</title>
+<path fill="none" stroke="#819499" d="M2168.62,-914.67C2235.8,-923.22 2353.16,-938.18 2432.84,-948.32"/>
+<polygon fill="#819499" stroke="#819499" points="2432.69,-950.78 2439.95,-949.23 2433.31,-945.92 2432.69,-950.78"/>
+</g>
+<!-- mg&#45;&gt;move -->
+<g id="e_72" class="edge">
+<title>mg&#45;&gt;move</title>
+<path fill="none" stroke="#819499" d="M2171.67,-1024.45C2212.64,-1018.65 2269.75,-1010.11 2319.64,-1001 2357.05,-994.17 2398.23,-985.56 2433.22,-977.92"/>
+<polygon fill="#819499" stroke="#819499" points="2433.82,-980.3 2440.13,-976.4 2432.77,-975.51 2433.82,-980.3"/>
+</g>
+<!-- gc&#45;&gt;grip -->
+<g id="e_74" class="edge">
+<title>gc&#45;&gt;grip</title>
+<path fill="none" stroke="#819499" d="M2233.97,-846C2299.78,-846 2380.02,-846 2438.17,-846"/>
+<polygon fill="#819499" stroke="#819499" points="2438.51,-848.45 2445.51,-846 2438.51,-843.55 2438.51,-848.45"/>
+</g>
+<!-- traj&#45;&gt;hand -->
+<g id="e_76" class="edge">
+<title>traj&#45;&gt;hand</title>
+<path fill="none" stroke="#819499" d="M3019.85,-913C3072.71,-913 3130.44,-913 3174.16,-913"/>
+<polygon fill="#819499" stroke="#819499" points="3174.32,-915.45 3181.32,-913 3174.32,-910.55 3174.32,-915.45"/>
+</g>
+<!-- wait&#45;&gt;cancel -->
+<g id="e_78" class="edge">
+<title>wait&#45;&gt;cancel</title>
+<path fill="none" stroke="#819499" d="M173.69,-338.09C374.22,-388.34 937.32,-529.44 1151.1,-583.01"/>
+<polygon fill="#819499" stroke="#819499" points="1150.55,-585.4 1157.94,-584.73 1151.74,-580.65 1150.55,-585.4"/>
+<text text-anchor="middle" x="698.27" y="-478" font-family="sans-serif" font-size="10.00" fill="#35515a">no · cancel</text>
+</g>
+<!-- still -->
+<g id="v_still" class="node">
+<title>still</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M513.88,-183C513.88,-183 386.88,-183 386.88,-183 380.88,-183 374.88,-177 374.88,-171 374.88,-171 374.88,-159 374.88,-159 374.88,-153 380.88,-147 386.88,-147 386.88,-147 513.88,-147 513.88,-147 519.88,-147 525.88,-153 525.88,-159 525.88,-159 525.88,-171 525.88,-171 525.88,-177 519.88,-183 513.88,-183"/>
+<text text-anchor="middle" x="450.38" y="-161.3" font-family="sans-serif" font-size="14.00">Still + fresh RGB&#45;D?</text>
+</g>
+<!-- wait&#45;&gt;still -->
+<g id="e_79" class="edge">
+<title>wait&#45;&gt;still</title>
+<path fill="none" stroke="#819499" d="M142.09,-301.92C206.94,-273.02 333.6,-216.59 402.32,-185.97"/>
+<polygon fill="#819499" stroke="#819499" points="403.39,-188.18 408.79,-183.09 401.39,-183.7 403.39,-188.18"/>
+<text text-anchor="middle" x="224" y="-268" font-family="sans-serif" font-size="10.00" fill="#35515a">yes</text>
+</g>
+<!-- still&#45;&gt;cmd -->
+<g id="e_81" class="edge">
+<title>still&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M475.62,-146.71C535.04,-103.75 694.09,0 844.27,0 844.27,0 844.27,0 2374.64,0 2493.24,0 2521.2,-22.36 2638.64,-39 2989.66,-88.73 3098.55,-32.29 3425.66,-169 3523.04,-209.7 3559.02,-205.62 3637.66,-276 3669.8,-304.76 3820.92,-548.78 3878.75,-643.05"/>
+<polygon fill="#819499" stroke="#819499" points="3876.68,-644.35 3882.43,-649.04 3880.86,-641.79 3876.68,-644.35"/>
+<text text-anchor="middle" x="2373.64" y="-3" font-family="sans-serif" font-size="10.00" fill="#35515a">no · hold</text>
+</g>
+<!-- api -->
+<g id="v_api" class="node">
+<title>api</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M906.77,-276C906.77,-276 783.77,-276 783.77,-276 777.77,-276 771.77,-270 771.77,-264 771.77,-264 771.77,-252 771.77,-252 771.77,-246 777.77,-240 783.77,-240 783.77,-240 906.77,-240 906.77,-240 912.77,-240 918.77,-246 918.77,-252 918.77,-252 918.77,-264 918.77,-264 918.77,-270 912.77,-276 906.77,-276"/>
+<text text-anchor="middle" x="845.27" y="-254.3" font-family="sans-serif" font-size="14.00">Gemini answered?</text>
+</g>
+<!-- still&#45;&gt;api -->
+<g id="e_80" class="edge">
+<title>still&#45;&gt;api</title>
+<path fill="none" stroke="#819499" d="M526.21,-182.71C594.44,-198.86 694.95,-222.65 764.64,-239.15"/>
+<polygon fill="#819499" stroke="#819499" points="764.34,-241.6 771.71,-240.83 765.47,-236.83 764.34,-241.6"/>
+<text text-anchor="middle" x="698.27" y="-230" font-family="sans-serif" font-size="10.00" fill="#35515a">yes · capture</text>
+</g>
+<!-- retry -->
+<g id="v_retry" class="node">
+<title>retry</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M1282.35,-290C1282.35,-290 1189.35,-290 1189.35,-290 1183.35,-290 1177.35,-284 1177.35,-278 1177.35,-278 1177.35,-266 1177.35,-266 1177.35,-260 1183.35,-254 1189.35,-254 1189.35,-254 1282.35,-254 1282.35,-254 1288.35,-254 1294.35,-260 1294.35,-266 1294.35,-266 1294.35,-278 1294.35,-278 1294.35,-284 1288.35,-290 1282.35,-290"/>
+<text text-anchor="middle" x="1235.85" y="-268.3" font-family="sans-serif" font-size="14.00">Attempts left?</text>
+</g>
+<!-- api&#45;&gt;retry -->
+<g id="e_82" class="edge">
+<title>api&#45;&gt;retry</title>
+<path fill="none" stroke="#819499" d="M918.89,-266.56C933.41,-267.97 948.56,-269.22 962.77,-270 1033.52,-273.9 1114.78,-273.91 1169.94,-273.26"/>
+<polygon fill="#819499" stroke="#819499" points="1170.24,-275.7 1177.21,-273.17 1170.18,-270.81 1170.24,-275.7"/>
+<text text-anchor="middle" x="975.27" y="-274" font-family="sans-serif" font-size="10.00" fill="#35515a">error</text>
+</g>
+<!-- target -->
+<g id="v_target" class="node">
+<title>target</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M2156.28,-249C2156.28,-249 2074.28,-249 2074.28,-249 2068.28,-249 2062.28,-243 2062.28,-237 2062.28,-237 2062.28,-225 2062.28,-225 2062.28,-219 2068.28,-213 2074.28,-213 2074.28,-213 2156.28,-213 2156.28,-213 2162.28,-213 2168.28,-219 2168.28,-225 2168.28,-225 2168.28,-237 2168.28,-237 2168.28,-243 2162.28,-249 2156.28,-249"/>
+<text text-anchor="middle" x="2115.28" y="-227.3" font-family="sans-serif" font-size="14.00">Eligible box?</text>
+</g>
+<!-- api&#45;&gt;target -->
+<g id="e_83" class="edge">
+<title>api&#45;&gt;target</title>
+<path fill="none" stroke="#819499" d="M919.18,-249.36C949.88,-246.1 986.01,-242.76 1018.77,-241 1413.88,-219.77 1890.27,-226.44 2054.93,-229.69"/>
+<polygon fill="#819499" stroke="#819499" points="2055.01,-232.14 2062.06,-229.83 2055.11,-227.24 2055.01,-232.14"/>
+<text text-anchor="middle" x="1541.93" y="-230" font-family="sans-serif" font-size="10.00" fill="#35515a">success</text>
+</g>
+<!-- finish -->
+<g id="v_finish" class="node">
+<title>finish</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M2908.15,-302C2908.15,-302 2846.15,-302 2846.15,-302 2840.15,-302 2834.15,-296 2834.15,-290 2834.15,-290 2834.15,-278 2834.15,-278 2834.15,-272 2840.15,-266 2846.15,-266 2846.15,-266 2908.15,-266 2908.15,-266 2914.15,-266 2920.15,-272 2920.15,-278 2920.15,-278 2920.15,-290 2920.15,-290 2920.15,-296 2914.15,-302 2908.15,-302"/>
+<text text-anchor="middle" x="2877.15" y="-280.3" font-family="sans-serif" font-size="14.00">End cycle</text>
+</g>
+<!-- api&#45;&gt;finish -->
+<g id="e_84" class="edge">
+<title>api&#45;&gt;finish</title>
+<path fill="none" stroke="#819499" d="M900.72,-276.02C934.32,-286.18 978.55,-297.84 1018.77,-303 1639.87,-382.68 1801.52,-299 2427.64,-289 2572.75,-286.68 2744.3,-285.09 2826.87,-284.39"/>
+<polygon fill="#819499" stroke="#819499" points="2827.12,-286.84 2834.1,-284.33 2827.08,-281.94 2827.12,-286.84"/>
+<text text-anchor="middle" x="1832.93" y="-328" font-family="sans-serif" font-size="10.00" fill="#35515a">motion / stale odom</text>
+</g>
+<!-- retry&#45;&gt;api -->
+<g id="e_85" class="edge">
+<title>retry&#45;&gt;api</title>
+<path fill="none" stroke="#819499" d="M1176.98,-267.49C1126.94,-263.83 1052.63,-258.97 987.77,-257 976.66,-256.66 973.88,-256.95 962.77,-257 950.93,-257.05 938.42,-257.13 926.16,-257.22"/>
+<polygon fill="#819499" stroke="#819499" points="925.96,-254.77 918.98,-257.28 926,-259.67 925.96,-254.77"/>
+<text text-anchor="middle" x="975.27" y="-260" font-family="sans-serif" font-size="10.00" fill="#35515a">yes</text>
+</g>
+<!-- fallback -->
+<g id="v_fallback" class="node">
+<title>fallback</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M1742.93,-290C1742.93,-290 1642.93,-290 1642.93,-290 1636.93,-290 1630.93,-284 1630.93,-278 1630.93,-278 1630.93,-266 1630.93,-266 1630.93,-260 1636.93,-254 1642.93,-254 1642.93,-254 1742.93,-254 1742.93,-254 1748.93,-254 1754.93,-260 1754.93,-266 1754.93,-266 1754.93,-278 1754.93,-278 1754.93,-284 1748.93,-290 1742.93,-290"/>
+<text text-anchor="middle" x="1692.93" y="-268.3" font-family="sans-serif" font-size="14.00">YOLO enabled?</text>
+</g>
+<!-- retry&#45;&gt;fallback -->
+<g id="e_86" class="edge">
+<title>retry&#45;&gt;fallback</title>
+<path fill="none" stroke="#819499" d="M1294.48,-272C1378.43,-272 1534.07,-272 1623.65,-272"/>
+<polygon fill="#819499" stroke="#819499" points="1623.78,-274.45 1630.78,-272 1623.78,-269.55 1623.78,-274.45"/>
+<text text-anchor="middle" x="1541.93" y="-275" font-family="sans-serif" font-size="10.00" fill="#35515a">no</text>
+</g>
+<!-- fallback&#45;&gt;target -->
+<g id="e_87" class="edge">
+<title>fallback&#45;&gt;target</title>
+<path fill="none" stroke="#819499" d="M1755.21,-262.07C1765.46,-260.59 1775.98,-259.16 1785.93,-258 1879.8,-247.01 1989.28,-238.96 2055.12,-234.63"/>
+<polygon fill="#819499" stroke="#819499" points="2055.31,-237.07 2062.14,-234.17 2054.99,-232.18 2055.31,-237.07"/>
+<text text-anchor="middle" x="1832.93" y="-261" font-family="sans-serif" font-size="10.00" fill="#35515a">yes · YOLO succeeds</text>
+</g>
+<!-- fallback&#45;&gt;finish -->
+<g id="e_88" class="edge">
+<title>fallback&#45;&gt;finish</title>
+<path fill="none" stroke="#819499" d="M1755.08,-271.67C1791.37,-271.48 1838.27,-271.23 1879.93,-271 2238.02,-269.06 2327.86,-253 2685.64,-268 2733.72,-270.02 2788.44,-274.88 2826.86,-278.72"/>
+<polygon fill="#819499" stroke="#819499" points="2826.63,-281.16 2833.84,-279.42 2827.12,-276.28 2826.63,-281.16"/>
+<text text-anchor="middle" x="2373.64" y="-264" font-family="sans-serif" font-size="10.00" fill="#35515a">off / error</text>
+</g>
+<!-- track -->
+<g id="v_track" class="node">
+<title>track</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M2564.64,-158C2564.64,-158 2470.64,-158 2470.64,-158 2464.64,-158 2458.64,-152 2458.64,-146 2458.64,-146 2458.64,-134 2458.64,-134 2458.64,-128 2464.64,-122 2470.64,-122 2470.64,-122 2564.64,-122 2564.64,-122 2570.64,-122 2576.64,-128 2576.64,-134 2576.64,-134 2576.64,-146 2576.64,-146 2576.64,-152 2570.64,-158 2564.64,-158"/>
+<text text-anchor="middle" x="2517.64" y="-136.3" font-family="sans-serif" font-size="14.00">Track healthy?</text>
+</g>
+<!-- target&#45;&gt;track -->
+<g id="e_89" class="edge">
+<title>target&#45;&gt;track</title>
+<path fill="none" stroke="#819499" d="M2168.62,-219.1C2241.25,-202.6 2372.54,-172.75 2451.45,-154.82"/>
+<polygon fill="#819499" stroke="#819499" points="2452.16,-157.17 2458.44,-153.23 2451.07,-152.39 2452.16,-157.17"/>
+<text text-anchor="middle" x="2373.64" y="-180" font-family="sans-serif" font-size="10.00" fill="#35515a">yes · init</text>
+</g>
+<!-- recover -->
+<g id="v_recover" class="node">
+<title>recover</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M2595.64,-220C2595.64,-220 2439.64,-220 2439.64,-220 2433.64,-220 2427.64,-214 2427.64,-208 2427.64,-208 2427.64,-196 2427.64,-196 2427.64,-190 2433.64,-184 2439.64,-184 2439.64,-184 2595.64,-184 2595.64,-184 2601.64,-184 2607.64,-190 2607.64,-196 2607.64,-196 2607.64,-208 2607.64,-208 2607.64,-214 2601.64,-220 2595.64,-220"/>
+<text text-anchor="middle" x="2517.64" y="-198.3" font-family="sans-serif" font-size="14.00">Recovery scan allowed?</text>
+</g>
+<!-- target&#45;&gt;recover -->
+<g id="e_90" class="edge">
+<title>target&#45;&gt;recover</title>
+<path fill="none" stroke="#819499" d="M2168.62,-227.21C2232.4,-222.59 2341.43,-214.69 2420.48,-208.97"/>
+<polygon fill="#819499" stroke="#819499" points="2420.75,-211.4 2427.55,-208.45 2420.39,-206.52 2420.75,-211.4"/>
+<text text-anchor="middle" x="2373.64" y="-216" font-family="sans-serif" font-size="10.00" fill="#35515a">no</text>
+</g>
+<!-- track&#45;&gt;still -->
+<g id="e_93" class="edge">
+<title>track&#45;&gt;still</title>
+<path fill="none" stroke="#819499" d="M2458.41,-139.79C2301.2,-139.32 1855.03,-138.51 1483.93,-143 1130.03,-147.28 708.01,-158.04 533.32,-162.74"/>
+<polygon fill="#819499" stroke="#819499" points="533.13,-160.3 526.2,-162.93 533.26,-165.19 533.13,-160.3"/>
+<text text-anchor="middle" x="1541.93" y="-146" font-family="sans-serif" font-size="10.00" fill="#35515a">lost · stop &amp; reacquire</text>
+</g>
+<!-- center -->
+<g id="v_center" class="node">
+<title>center</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M2911.15,-240C2911.15,-240 2843.15,-240 2843.15,-240 2837.15,-240 2831.15,-234 2831.15,-228 2831.15,-228 2831.15,-216 2831.15,-216 2831.15,-210 2837.15,-204 2843.15,-204 2843.15,-204 2911.15,-204 2911.15,-204 2917.15,-204 2923.15,-210 2923.15,-216 2923.15,-216 2923.15,-228 2923.15,-228 2923.15,-234 2917.15,-240 2911.15,-240"/>
+<text text-anchor="middle" x="2877.15" y="-218.3" font-family="sans-serif" font-size="14.00">Centered?</text>
+</g>
+<!-- track&#45;&gt;center -->
+<g id="e_94" class="edge">
+<title>track&#45;&gt;center</title>
+<path fill="none" stroke="#819499" d="M2576.87,-153.36C2645.41,-169.08 2758.19,-194.94 2823.98,-210.03"/>
+<polygon fill="#819499" stroke="#819499" points="2823.61,-212.46 2830.98,-211.64 2824.7,-207.69 2823.61,-212.46"/>
+<text text-anchor="middle" x="2662.14" y="-179" font-family="sans-serif" font-size="10.00" fill="#35515a">healthy</text>
+</g>
+<!-- center&#45;&gt;cmd -->
+<g id="e_95" class="edge">
+<title>center&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M2923.33,-226.49C2955.92,-230.75 3000.54,-238.71 3037.66,-253 3240.67,-331.17 3261.56,-409.79 3456.66,-506 3575.81,-564.75 3720.02,-618.12 3811.24,-649.84"/>
+<polygon fill="#819499" stroke="#819499" points="3810.57,-652.2 3817.99,-652.17 3812.18,-647.57 3810.57,-652.2"/>
+<text text-anchor="middle" x="3383.16" y="-491" font-family="sans-serif" font-size="10.00" fill="#35515a">no · turn</text>
+</g>
+<!-- near -->
+<g id="v_near" class="node">
+<title>near</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M3295.66,-240C3295.66,-240 3195.66,-240 3195.66,-240 3189.66,-240 3183.66,-234 3183.66,-228 3183.66,-228 3183.66,-216 3183.66,-216 3183.66,-210 3189.66,-204 3195.66,-204 3195.66,-204 3295.66,-204 3295.66,-204 3301.66,-204 3307.66,-210 3307.66,-216 3307.66,-216 3307.66,-228 3307.66,-228 3307.66,-234 3301.66,-240 3295.66,-240"/>
+<text text-anchor="middle" x="3245.66" y="-218.3" font-family="sans-serif" font-size="14.00">Depth ≤ 0.4 m?</text>
+</g>
+<!-- center&#45;&gt;near -->
+<g id="e_96" class="edge">
+<title>center&#45;&gt;near</title>
+<path fill="none" stroke="#819499" d="M2923.46,-222C2986.92,-222 3102.75,-222 3176.6,-222"/>
+<polygon fill="#819499" stroke="#819499" points="3176.61,-224.45 3183.61,-222 3176.61,-219.55 3176.61,-224.45"/>
+<text text-anchor="middle" x="3109.66" y="-225" font-family="sans-serif" font-size="10.00" fill="#35515a">yes</text>
+</g>
+<!-- near&#45;&gt;cmd -->
+<g id="e_97" class="edge">
+<title>near&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M3272.73,-240.24C3371.17,-309.1 3721.3,-554.05 3851.82,-645.36"/>
+<polygon fill="#819499" stroke="#819499" points="3850.73,-647.58 3857.87,-649.59 3853.54,-643.57 3850.73,-647.58"/>
+<text text-anchor="middle" x="3547.16" y="-492" font-family="sans-serif" font-size="10.00" fill="#35515a">no · advance</text>
+</g>
+<!-- verify -->
+<g id="v_verify" class="node">
+<title>verify</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M3601.66,-134C3601.66,-134 3492.66,-134 3492.66,-134 3486.66,-134 3480.66,-128 3480.66,-122 3480.66,-122 3480.66,-110 3480.66,-110 3480.66,-104 3486.66,-98 3492.66,-98 3492.66,-98 3601.66,-98 3601.66,-98 3607.66,-98 3613.66,-104 3613.66,-110 3613.66,-110 3613.66,-122 3613.66,-122 3613.66,-128 3607.66,-134 3601.66,-134"/>
+<text text-anchor="middle" x="3547.16" y="-112.3" font-family="sans-serif" font-size="14.00">Already verified?</text>
+</g>
+<!-- near&#45;&gt;verify -->
+<g id="e_98" class="edge">
+<title>near&#45;&gt;verify</title>
+<path fill="none" stroke="#819499" d="M3307.67,-209.16C3342.72,-200.99 3387.27,-189.28 3425.66,-175 3453.8,-164.54 3484.15,-149.65 3507.35,-137.45"/>
+<polygon fill="#819499" stroke="#819499" points="3508.66,-139.53 3513.7,-134.09 3506.37,-135.2 3508.66,-139.53"/>
+<text text-anchor="middle" x="3383.16" y="-203" font-family="sans-serif" font-size="10.00" fill="#35515a">yes</text>
+</g>
+<!-- verify&#45;&gt;still -->
+<g id="e_99" class="edge">
+<title>verify&#45;&gt;still</title>
+<path fill="none" stroke="#819499" d="M3487.07,-134.04C3439.64,-147.53 3371.06,-164.83 3309.66,-172 3253.16,-178.6 3238.47,-175.11 3181.66,-172 2925.39,-157.98 2863.91,-123.02 2607.64,-109 1902.42,-70.42 1724.74,-116.41 1018.77,-137 994.43,-137.71 761.99,-145.93 668.77,-151 623.97,-153.44 574.01,-156.62 533.29,-159.34"/>
+<polygon fill="#819499" stroke="#819499" points="532.88,-156.91 526.06,-159.82 533.21,-161.8 532.88,-156.91"/>
+<text text-anchor="middle" x="2115.28" y="-100" font-family="sans-serif" font-size="10.00" fill="#35515a">no · stop &amp; verify</text>
+</g>
+<!-- ready -->
+<g id="v_ready" class="node">
+<title>ready</title>
+<path fill="#e9edf8" stroke="#90a5a9" d="M3935.84,-134C3935.84,-134 3868.84,-134 3868.84,-134 3862.84,-134 3856.84,-128 3856.84,-122 3856.84,-122 3856.84,-110 3856.84,-110 3856.84,-104 3862.84,-98 3868.84,-98 3868.84,-98 3935.84,-98 3935.84,-98 3941.84,-98 3947.84,-104 3947.84,-110 3947.84,-110 3947.84,-122 3947.84,-122 3947.84,-128 3941.84,-134 3935.84,-134"/>
+<text text-anchor="middle" x="3902.34" y="-112.3" font-family="sans-serif" font-size="14.00">Pick ready</text>
+</g>
+<!-- verify&#45;&gt;ready -->
+<g id="e_100" class="edge">
+<title>verify&#45;&gt;ready</title>
+<path fill="none" stroke="#819499" d="M3613.77,-116C3681.96,-116 3787.27,-116 3849.75,-116"/>
+<polygon fill="#819499" stroke="#819499" points="3849.78,-118.45 3856.78,-116 3849.78,-113.55 3849.78,-118.45"/>
+<text text-anchor="middle" x="3676.66" y="-119" font-family="sans-serif" font-size="10.00" fill="#35515a">yes</text>
+</g>
+<!-- ready&#45;&gt;stop -->
+<g id="e_101" class="edge">
+<title>ready&#45;&gt;stop</title>
+<path fill="none" stroke="#819499" d="M3862.57,-97.98C3798.57,-69.93 3666.12,-19 3548.16,-19 3108.66,-19 3108.66,-19 3108.66,-19 2842.06,-19 2167.24,-14.62 1910.93,-88 1774.6,-127.03 1734.81,-144.47 1630.93,-241 1612.33,-258.29 1618.28,-271.44 1599.93,-289 1545.24,-341.33 1520.89,-341.66 1452.93,-375 1409.6,-396.26 1359.7,-416.6 1318.78,-432.27"/>
+<polygon fill="#819499" stroke="#819499" points="1317.7,-430.06 1312.03,-434.84 1319.44,-434.64 1317.7,-430.06"/>
+<text text-anchor="middle" x="2662.14" y="-25" font-family="sans-serif" font-size="10.00" fill="#35515a">assert</text>
+</g>
+<!-- recover&#45;&gt;still -->
+<g id="e_91" class="edge">
+<title>recover&#45;&gt;still</title>
+<path fill="none" stroke="#819499" d="M2427.46,-198.58C2297.11,-193.88 2046.89,-186 1833.93,-186 844.27,-186 844.27,-186 844.27,-186 736.52,-186 612.39,-178.03 532.97,-171.91"/>
+<polygon fill="#819499" stroke="#819499" points="533.08,-169.46 525.91,-171.36 532.7,-174.34 533.08,-169.46"/>
+<text text-anchor="middle" x="1541.93" y="-189" font-family="sans-serif" font-size="10.00" fill="#35515a">allowed · turn then settle</text>
+</g>
+<!-- recover&#45;&gt;finish -->
+<g id="e_92" class="edge">
+<title>recover&#45;&gt;finish</title>
+<path fill="none" stroke="#819499" d="M2607.64,-208.06C2633.55,-212.01 2661.39,-218.47 2685.64,-229 2701.62,-235.94 2700.77,-245.81 2716.64,-253 2751.52,-268.8 2794.25,-276.56 2826.71,-280.37"/>
+<polygon fill="#819499" stroke="#819499" points="2826.66,-282.83 2833.89,-281.16 2827.2,-277.96 2826.66,-282.83"/>
+<text text-anchor="middle" x="2662.14" y="-232" font-family="sans-serif" font-size="10.00" fill="#35515a">otherwise</text>
+</g>
+<!-- finish&#45;&gt;resume -->
+<g id="e_105" class="edge">
+<title>finish&#45;&gt;resume</title>
+<path fill="none" stroke="#819499" d="M2847.79,-302.05C2767.39,-352.71 2530.15,-498.64 2319.64,-593 2280.77,-610.42 2236.23,-626.4 2198.76,-638.76"/>
+<polygon fill="#819499" stroke="#819499" points="2197.73,-636.52 2191.85,-641.03 2199.26,-641.18 2197.73,-636.52"/>
+<text text-anchor="middle" x="2517.64" y="-541" font-family="sans-serif" font-size="10.00" fill="#35515a">signal</text>
+</g>
+<!-- picking&#45;&gt;cmd -->
+<g id="e_103" class="edge">
+<title>picking&#45;&gt;cmd</title>
+<path fill="none" stroke="#819499" d="M2541.53,-301.97C2561.1,-285.63 2588.98,-260.03 2607.64,-233 2627.2,-204.66 2609.83,-180.86 2638.64,-162 2653.51,-152.27 3049.1,-53.77 3309.66,-180 3328.97,-189.35 3323.89,-203.62 3340.66,-217 3456.59,-309.46 3521.46,-276.88 3637.66,-369 3741.65,-451.43 3834.73,-579.89 3877.12,-642.78"/>
+<polygon fill="#819499" stroke="#819499" points="3875.12,-644.21 3881.06,-648.66 3879.19,-641.48 3875.12,-644.21"/>
+<text text-anchor="middle" x="3245.66" y="-183" font-family="sans-serif" font-size="10.00" fill="#35515a">busy · hold</text>
+</g>
+<!-- picking&#45;&gt;finish -->
+<g id="e_104" class="edge">
+<title>picking&#45;&gt;finish</title>
+<path fill="none" stroke="#819499" d="M2581.32,-313.69C2651.22,-306.65 2762.84,-295.41 2826.81,-288.97"/>
+<polygon fill="#819499" stroke="#819499" points="2827.27,-291.38 2833.99,-288.25 2826.78,-286.51 2827.27,-291.38"/>
+<text text-anchor="middle" x="2662.14" y="-310" font-family="sans-serif" font-size="10.00" fill="#35515a">finished</text>
+</g>
+</g>
+</svg>
+</div><aside id="info" aria-live="polite"></aside></div>
+<small>Scroll to follow the arrows. Select a vertex to highlight its connections. Rates are configured or conditional. External ROS components show the repository launch or configuration that selects them. Scope covers application interfaces, excluding ROS middleware diagnostics and implicit parameter services.</small></main>
+<script>
+const [nodes,edges]=[{"oak": {"name": "/camera", "kind": "Node", "why": "Groups RGB, disparity and aligned metric depth into one DepthAI capture. Start this one publisher separately or with start_camera:=true.", "file": "py310_my_yolo_package/my_yolo_package/oak_camera_node.py", "rate": "10 Hz capture timer", "typ": "", "symbol": "time_callback"}, "col": {"name": "/inference", "kind": "Node", "why": "Executable collection_node. Owns target selection, approach velocity and pick authorization. Uses an exact RGB–depth timestamp pair.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "10 Hz decision loop", "typ": "", "symbol": "step"}, "mission": {"name": "/mission", "kind": "Node", "why": "Selects reachable exploration goals. Cancels an outstanding navigation goal before handing control to collection.", "file": "manager_ws_src/mission_manager/src/mission.cpp", "rate": "10 Hz main loop", "typ": "", "symbol": "MainLoop"}, "odo": {"name": "/odom_node", "kind": "Node", "why": "Relays merged base odometry with base_link as the child frame.", "file": "py310_my_yolo_package/my_yolo_package/odom_node.py", "rate": "", "typ": "", "symbol": ""}, "imu": {"name": "BNO085 IMU", "kind": "Node", "why": "External process started by launch_all. EKF configuration expects its yaw-rate input on /imu_bno/data.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_all.launch.py", "rate": "", "typ": "", "symbol": ""}, "laser": {"name": "LD19 lidar", "kind": "Node", "why": "Measures obstacles for mapping, costmaps and recovery clearance.", "file": "ldlidar_src/ldlidar_stl_ros2/launch/ld19.launch.py", "rate": "", "typ": "", "symbol": ""}, "ekf": {"name": "EKF", "kind": "Node", "why": "Fuses base odometry and IMU angular velocity.", "file": "Drobage_jazzy_src/navigation_package/share/config/ekf_node.yaml", "rate": "15 Hz configured", "typ": "", "symbol": ""}, "slam": {"name": "SLAM Toolbox", "kind": "Node", "why": "Builds the occupancy grid and estimates the map-to-odom transform.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_lidar.launch.py", "rate": "", "typ": "", "symbol": ""}, "bt": {"name": "BT navigator", "kind": "Node", "why": "Executes the navigation behavior tree and accepts mission goals.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_nav2.launch.py", "rate": "", "typ": "", "symbol": ""}, "plan": {"name": "Planner server", "kind": "Node", "why": "Computes paths through the global costmap.", "file": "Drobage_jazzy_src/navigation_package/share/config/nav2_jazzy_params.yaml", "rate": "", "typ": "", "symbol": ""}, "ctrl": {"name": "Controller server", "kind": "Node", "why": "Follows the path using its local costmap.", "file": "Drobage_jazzy_src/navigation_package/share/config/nav2_jazzy_params.yaml", "rate": "10 Hz controller loop", "typ": "", "symbol": ""}, "beh": {"name": "Behavior server", "kind": "Node", "why": "Supplies Nav2 recovery behaviors.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_nav2.launch.py", "rate": "", "typ": "", "symbol": ""}, "life": {"name": "Lifecycle manager", "kind": "Node", "why": "Activates and manages the four Nav2 servers named in the navigation launch.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_nav2.launch.py", "rate": "", "typ": "", "symbol": ""}, "base": {"name": "Mobile base", "kind": "Node", "why": "Deployment endpoint for velocity commands and source of merged odometry. Driver implementation is external.", "file": "py310_my_yolo_package/my_yolo_package/odom_node.py", "rate": "", "typ": "", "symbol": ""}, "arm": {"name": "/xyz_control", "kind": "Node", "why": "Waits for repeated pick-ready ticks, detection and a target point. Runs the existing pick sequence.", "file": "robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py", "rate": "2 Hz control loop", "typ": "", "symbol": "control_loop"}, "move": {"name": "MoveIt move_group", "kind": "Node", "why": "Solves IK and plans and executes the requested arm movement.", "file": "robot_eblan_src/roarm_moveit_config/launch/launch_arm.launch.py", "rate": "", "typ": "", "symbol": ""}, "hand": {"name": "Hand controller", "kind": "Node", "why": "Executes planned arm joint trajectories.", "file": "robot_eblan_src/roarm_moveit_config/config/moveit_controllers.yaml", "rate": "", "typ": "", "symbol": ""}, "grip": {"name": "Gripper controller", "kind": "Node", "why": "Opens and closes the gripper.", "file": "robot_eblan_src/roarm_moveit_config/config/moveit_controllers.yaml", "rate": "", "typ": "", "symbol": ""}, "js": {"name": "Joint state broadcaster", "kind": "Node", "why": "Reports the controller joint positions.", "file": "robot_eblan_src/roarm_moveit_config/config/ros2_controllers.yaml", "rate": "", "typ": "", "symbol": ""}, "driver": {"name": "RoArm driver", "kind": "Node", "why": "Converts joint states to servo commands over serial.", "file": "robot_eblan_src/roarm_driver/roarm_driver/roarm_driver.py", "rate": "", "typ": "", "symbol": ""}, "rgb": {"name": "/image_raw", "kind": "Topic", "why": "Color frame for detection and tracking.", "file": "py310_my_yolo_package/my_yolo_package/oak_camera_node.py", "rate": "10 Hz acquisition timer", "typ": "sensor_msgs/msg/Image", "symbol": ""}, "z": {"name": "/image_depth", "kind": "Topic", "why": "Aligned float depth in metres for ranking boxes and deciding approach distance.", "file": "py310_my_yolo_package/my_yolo_package/oak_camera_node.py", "rate": "10 Hz acquisition timer", "typ": "sensor_msgs/msg/Image", "symbol": ""}, "disp": {"name": "/depth_frame_to_inference", "kind": "Topic", "why": "Normalized disparity published for other consumers.", "file": "py310_my_yolo_package/my_yolo_package/oak_camera_node.py", "rate": "10 Hz acquisition timer", "typ": "sensor_msgs/msg/Image", "symbol": ""}, "ci": {"name": "/camera_info", "kind": "Topic", "why": "Camera calibration metadata.", "file": "py310_my_yolo_package/my_yolo_package/oak_camera_node.py", "rate": "10 Hz acquisition timer", "typ": "sensor_msgs/msg/CameraInfo", "symbol": ""}, "merged": {"name": "/merged_odom", "kind": "Topic", "why": "Deployment odometry input.", "file": "py310_my_yolo_package/my_yolo_package/odom_node.py", "rate": "Input-driven", "typ": "nav_msgs/msg/Odometry", "symbol": ""}, "odom": {"name": "/odometry", "kind": "Topic", "why": "Feeds localization and confirms standstill before a detector request.", "file": "py310_my_yolo_package/my_yolo_package/odom_node.py", "rate": "Input-driven", "typ": "nav_msgs/msg/Odometry", "symbol": ""}, "im": {"name": "/imu_bno/data", "kind": "Topic", "why": "Expected IMU input from deployment.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_all.launch.py", "rate": "External", "typ": "sensor_msgs/msg/Imu", "symbol": ""}, "scan": {"name": "/scan", "kind": "Topic", "why": "Ranges for mapping, costmaps and checking clearance before rotation.", "file": "ldlidar_src/ldlidar_stl_ros2/launch/ld19.launch.py", "rate": "Driver-dependent", "typ": "sensor_msgs/msg/LaserScan", "symbol": ""}, "map": {"name": "/map", "kind": "Topic", "why": "Grid of free, occupied and unknown space.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_lidar.launch.py", "rate": "External SLAM settings", "typ": "nav_msgs/msg/OccupancyGrid", "symbol": ""}, "tf": {"name": "/tf", "kind": "Topic", "why": "Frame transforms locate the base in the map.", "file": "Drobage_jazzy_src/navigation_package/share/config/ekf_node.yaml", "rate": "Multiple broadcasters", "typ": "tf2_msgs/msg/TFMessage", "symbol": ""}, "navgoal": {"name": "/navigate_to_pose", "kind": "Action", "why": "Send, cancel and receive the result of an exploration goal.", "file": "manager_ws_src/mission_manager/src/mission.cpp", "rate": "On goal", "typ": "nav2_msgs/action/NavigateToPose", "symbol": ""}, "path": {"name": "/compute_path_to_pose", "kind": "Action", "why": "Navigation tree requests a global path.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_nav2.launch.py", "rate": "Tree-dependent", "typ": "nav2_msgs/action/ComputePathToPose", "symbol": ""}, "follow": {"name": "/follow_path", "kind": "Action", "why": "Navigation tree requests path following.", "file": "Drobage_jazzy_src/navigation_package/launch/launch_nav2.launch.py", "rate": "Tree-dependent", "typ": "nav2_msgs/action/FollowPath", "symbol": ""}, "cancel": {"name": "/cancel_nav", "kind": "Topic", "why": "Pause exploration before a scan.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "On request; repeat while awaiting acknowledgement", "typ": "std_msgs/msg/Bool", "symbol": ""}, "ack": {"name": "/collection_nav_paused", "kind": "Topic", "why": "True when interrupted and the pending goal has cleared.", "file": "manager_ws_src/mission_manager/src/mission.cpp", "rate": "10 Hz", "typ": "std_msgs/msg/Bool", "symbol": ""}, "resume": {"name": "/resume_exploration", "kind": "Topic", "why": "Release the base after completion or abandonment.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "On finish", "typ": "std_msgs/msg/Bool", "symbol": ""}, "active": {"name": "/exploration_active", "kind": "Topic", "why": "Advertise exploration ownership.", "file": "manager_ws_src/mission_manager/src/mission.cpp", "rate": "10 Hz and state changes", "typ": "std_msgs/msg/Bool", "symbol": ""}, "det": {"name": "/detection", "kind": "Topic", "why": "Current tracked target is available.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Conditional, 10 Hz loop", "typ": "std_msgs/msg/Bool", "symbol": ""}, "stop": {"name": "/stop", "kind": "Topic", "why": "True authorizes pickup after verification. A motion stop during detection is instead a zero Twist.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Conditional, 10 Hz loop", "typ": "std_msgs/msg/Bool", "symbol": ""}, "exec": {"name": "/executing_xyz", "kind": "Topic", "why": "Arm execution heartbeat. Its falling edge returns control to exploration.", "file": "robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py", "rate": "2 Hz", "typ": "std_msgs/msg/Bool", "symbol": ""}, "cmd": {"name": "/cmd_vel", "kind": "Topic", "why": "Collection turns, advances or commands zero. Navigation and mission recovery can also issue velocity commands. External Nav2 type depends on deployment.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Conditional per publisher", "typ": "geometry_msgs/msg/Twist (collection / mission)", "symbol": ""}, "coords": {"name": "/object_coords", "kind": "Topic", "why": "Forward, lateral and height coordinates for the current target.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Healthy tracked frames", "typ": "geometry_msgs/msg/Point", "symbol": ""}, "boxes": {"name": "/detections", "kind": "Topic", "why": "Tracked bounding box for observers.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Healthy tracked frames", "typ": "vision_msgs/msg/Detection2DArray", "symbol": ""}, "preview": {"name": "/annotated_image", "kind": "Topic", "why": "RGB preview with the tracked box drawn on it.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Healthy tracked frames", "typ": "sensor_msgs/msg/Image", "symbol": ""}, "joint": {"name": "/joint_states", "kind": "Topic", "why": "Current joints for planning, IK selection and serial hardware output.", "file": "robot_eblan_src/roarm_moveit_config/config/ros2_controllers.yaml", "rate": "Controller-dependent", "typ": "sensor_msgs/msg/JointState", "symbol": ""}, "pick": {"name": "/pick_sequential", "kind": "Service", "why": "Self-request to start the pickup sequence.", "file": "robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py", "rate": "On request", "typ": "roarm_msgs/srv/MoveToXYZ", "symbol": ""}, "ik": {"name": "/compute_ik", "kind": "Service", "why": "Find joint positions for an XYZ target.", "file": "robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py", "rate": "On request", "typ": "moveit_msgs/srv/GetPositionIK", "symbol": ""}, "mg": {"name": "/move_action", "kind": "Action", "why": "Plan and execute the arm motion.", "file": "robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py", "rate": "On request", "typ": "moveit_msgs/action/MoveGroup", "symbol": ""}, "gc": {"name": "/gripper_controller/gripper_cmd", "kind": "Action", "why": "Command gripper position.", "file": "robot_eblan_src/roarm_moveit_cmd/roarm_moveit_cmd/xyz_control.py", "rate": "On request", "typ": "control_msgs/action/GripperCommand", "symbol": ""}, "traj": {"name": "/hand_controller/follow_joint_trajectory", "kind": "Action", "why": "Execute a planned arm trajectory.", "file": "robot_eblan_src/roarm_moveit_config/launch/launch_arm.launch.py", "rate": "On request", "typ": "control_msgs/action/FollowJointTrajectory", "symbol": ""}, "wait": {"name": "Pause acknowledged?", "kind": "Decision", "why": "After the scan interval, request cancellation. While acknowledgement is missing or stale, keep issuing zero velocity.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "still": {"name": "Still + fresh RGB-D?", "kind": "Decision", "why": "Require fresh odometry, at least 0.5 s of standstill and an RGB-D frame younger than 0.5 s.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "api": {"name": "Gemini answered?", "kind": "Decision", "why": "Capture the frame and submit a worker request. Motion or stale odometry during the request abandons the cycle.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "retry": {"name": "Attempts left?", "kind": "Decision", "why": "Retry API errors up to three total attempts. A successful empty result is processed immediately.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "fallback": {"name": "YOLO enabled?", "kind": "Decision", "why": "Use YOLO only when enabled at launch and Gemini attempts are exhausted.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "target": {"name": "Eligible box?", "kind": "Decision", "why": "Require valid median interior depth. During verification or same-view recovery also require the same label and IoU ≥ 0.3. Choose the closest eligible depth.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "track": {"name": "Track healthy?", "kind": "Decision", "why": "Update NanoTrack on a fresh frame. Require a valid box, valid depth and score ≥ 0.65.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "center": {"name": "Centered?", "kind": "Decision", "why": "Within 20 horizontal pixels of the image center.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "near": {"name": "Depth ≤ 0.4 m?", "kind": "Decision", "why": "Check the tracked box distance after centering.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "verify": {"name": "Already verified?", "kind": "Decision", "why": "First arrival triggers a stopped verification scan. A matched result initializes the tracker in ready state.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "ready": {"name": "Pick ready", "kind": "Decision", "why": "Assert /stop while centered, close and verified. Arm starts after repeated ready ticks.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "recover": {"name": "Recovery scan allowed?", "kind": "Decision", "why": "Only after same-view recovery finds no box, once per cycle, with recent lidar clearance > 0.55 m. Rotate at 0.12 rad/s for at most 2 s, then start a new acquisition.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "finish": {"name": "End cycle", "kind": "Decision", "why": "Clear pick-ready and detection flags, zero velocity and resume exploration.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}, "picking": {"name": "Arm executing?", "kind": "Decision", "why": "Hold still while the arm is busy. Finish on its falling edge.", "file": "py310_my_yolo_package/my_yolo_package/collection_node.py", "rate": "Evaluated in the decision loop", "typ": "", "symbol": "step"}}, [["oak", "rgb", "publishes"], ["rgb", "col", "subscribes"], ["oak", "z", "publishes"], ["z", "col", "subscribes"], ["oak", "disp", "publishes"], ["oak", "ci", "publishes"], ["base", "merged", "publishes"], ["merged", "odo", "subscribes"], ["odo", "odom", "publishes"], ["odom", "ekf", "subscribes"], ["odom", "col", "subscribes"], ["odom", "bt", "subscribes"], ["imu", "im", "publishes"], ["im", "ekf", "subscribes"], ["laser", "scan", "publishes"], ["scan", "col", "subscribes"], ["scan", "slam", "subscribes"], ["scan", "plan", "subscribes"], ["scan", "ctrl", "subscribes"], ["slam", "map", "publishes"], ["map", "mission", "subscribes"], ["map", "plan", "subscribes"], ["map", "ctrl", "subscribes"], ["ekf", "tf", "publishes"], ["slam", "tf", "publishes"], ["tf", "mission", "subscribes"], ["tf", "bt", "subscribes"], ["tf", "plan", "subscribes"], ["tf", "ctrl", "subscribes"], ["mission", "navgoal", "calls"], ["navgoal", "bt", "serves"], ["life", "bt", "manages lifecycle"], ["life", "plan", "manages lifecycle"], ["life", "ctrl", "manages lifecycle"], ["life", "beh", "manages lifecycle"], ["bt", "path", "calls"], ["path", "plan", "serves"], ["bt", "follow", "calls"], ["follow", "ctrl", "serves"], ["bt", "beh", "requests recovery"], ["col", "cancel", "publishes"], ["cancel", "mission", "subscribes"], ["mission", "ack", "publishes"], ["ack", "col", "subscribes"], ["col", "resume", "publishes"], ["resume", "mission", "subscribes"], ["mission", "active", "publishes"], ["col", "det", "publishes"], ["det", "arm", "subscribes"], ["col", "stop", "publishes"], ["stop", "arm", "subscribes"], ["arm", "exec", "publishes"], ["exec", "col", "subscribes"], ["exec", "mission", "subscribes"], ["col", "cmd", "publishes"], ["mission", "cmd", "publishes"], ["ctrl", "cmd", "publishes"], ["beh", "cmd", "publishes"], ["cmd", "base", "subscribes"], ["col", "coords", "publishes"], ["coords", "arm", "subscribes"], ["col", "boxes", "publishes"], ["col", "preview", "publishes"], ["js", "joint", "publishes"], ["joint", "arm", "subscribes"], ["joint", "driver", "subscribes"], ["joint", "move", "subscribes"], ["arm", "pick", "calls"], ["pick", "arm", "serves"], ["arm", "ik", "calls"], ["ik", "move", "serves"], ["arm", "mg", "calls"], ["mg", "move", "serves"], ["arm", "gc", "calls"], ["gc", "grip", "serves"], ["move", "traj", "calls"], ["traj", "hand", "serves"], ["col", "wait", "scan due"], ["wait", "cancel", "no · cancel"], ["wait", "still", "yes"], ["still", "api", "yes · capture"], ["still", "cmd", "no · hold"], ["api", "retry", "error"], ["api", "target", "success"], ["api", "finish", "motion / stale odom"], ["retry", "api", "yes"], ["retry", "fallback", "no"], ["fallback", "target", "yes · YOLO succeeds"], ["fallback", "finish", "off / error"], ["target", "track", "yes · init"], ["target", "recover", "no"], ["recover", "still", "allowed · turn then settle"], ["recover", "finish", "otherwise"], ["track", "still", "lost · stop & reacquire"], ["track", "center", "healthy"], ["center", "cmd", "no · turn"], ["center", "near", "yes"], ["near", "cmd", "no · advance"], ["near", "verify", "yes"], ["verify", "still", "no · stop & verify"], ["verify", "ready", "yes"], ["ready", "stop", "assert"], ["exec", "picking", "status"], ["picking", "cmd", "busy · hold"], ["picking", "finish", "finished"], ["finish", "resume", "signal"]]];
+const view=document.querySelector('#viewport'),svg=view.querySelector('svg'),panel=document.querySelector('#info'),jump=document.querySelector('#jump');
+const bounds=svg.viewBox.baseVal;
+let zoom=1,selected='col';
+function size(z){zoom=z;svg.style.width=bounds.width*z+'px';svg.style.height=bounds.height*z+'px';}
+function center(){const b=document.getElementById('v_'+selected).getBoundingClientRect(),v=view.getBoundingClientRect();view.scrollLeft+=b.left+b.width/2-v.left-view.clientWidth/2;view.scrollTop+=b.top+b.height/2-v.top-view.clientHeight/2;}
+function element(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
+function select(k,pan){selected=k;jump.value=k;const n=nodes[k];panel.replaceChildren(element('small',n.kind),element('h2',n.name),element('p',n.why));
+for(const [heading,value] of [['Message type',n.typ],['Timing',n.rate]])if(value)panel.append(element('h3',heading),element('p',value));
+panel.append(element('h3','Source location'));const a=element('a',n.file);a.href='../jetson-stack/'+n.file;panel.append(a);if(n.symbol)panel.append(element('p',n.symbol+'()'));
+const groups=new Map();
+edges.forEach(([from,to,role],i)=>{const incoming=to===k,active=incoming||from===k;document.getElementById('e_'+i).classList.toggle('active',active);if(!active)return;
+const other=incoming?from:to;const label=incoming?({publishes:'Publishers',subscribes:'Subscribes to',calls:'Clients',serves:'Serves'}[role]||'Incoming'):({publishes:'Publishes',subscribes:'Subscribers',calls:'Calls',serves:'Servers'}[role]||'Outgoing');if(!groups.has(label))groups.set(label,[]);groups.get(label).push([other,role]);});
+for(const [label,links] of groups){panel.append(element('h3',label));for(const [other,role] of links){const b=element('button',nodes[other].name+(['Incoming','Outgoing'].includes(label)?' · '+role:''));b.onclick=()=>select(other,true);panel.append(b);}}
+document.querySelector('.node.selected')?.classList.remove('selected');document.getElementById('v_'+k).classList.add('selected');if(pan)center();}
+for(const [k,n] of Object.entries(nodes).sort((a,b)=>a[1].name.localeCompare(b[1].name))){const opt=element('option',n.name+' · '+n.kind);opt.value=k;jump.add(opt);const g=document.getElementById('v_'+k);g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',n.name);g.onclick=()=>select(k,false);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(k,false)}};}
+jump.onchange=()=>select(jump.value,true);document.querySelector('#minus').onclick=()=>{size(Math.max(.12,zoom/1.3));center()};document.querySelector('#plus').onclick=()=>{size(Math.min(3,zoom*1.3));center()};document.querySelector('#fit').onclick=()=>size(Math.min(view.clientWidth/bounds.width,view.clientHeight/bounds.height));document.querySelector('#focus').onclick=()=>{size(1);center()};size(.84);select('col',true);
+</script></html>
