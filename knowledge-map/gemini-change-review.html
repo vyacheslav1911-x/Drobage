@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Collection pipeline review</title>
+<style>body{font:17px/1.6 system-ui;max-width:52rem;margin:3rem auto;padding:1rem;color:#153538}pre{padding:1rem;background:#edf5f2;overflow:auto}li{margin:1rem 0}</style>
+<h1>Review the collection pipeline</h1>
+<p>Nav2 exploration → cancel goal → confirm standstill from odometry → capture synchronized RGB and depth → Gemini → closest valid box → NanoTrack approach → verify while stopped → arm pickup → resume.</p>
+<ol><li>The <a href="../jetson-stack/manager_ws_src/mission_manager/src/mission.cpp">mission manager</a> acknowledges the pause after its pending goal ends.</li>
+<li>The <a href="../jetson-stack/py310_my_yolo_package/my_yolo_package/oak_camera_node.py">OAK camera</a> gives the RGB image and aligned depth in metres the same capture-group stamp.</li>
+<li>The <a href="../jetson-stack/py310_my_yolo_package/my_yolo_package/collection_node.py">collection node</a> checks stationary odometry, runs the detector in a worker and ranks boxes by median interior depth. A low tracker score stops approach. A close centered target requires another matching detection before the arm receives pickup permission.</li>
+<li>During arm execution the coordinator holds the base stopped. When execution finishes, exploration resumes.</li></ol>
+<h2>Launch on the Jetson after rebuilding</h2>
+<p>Rebuild mission_manager and navigation_package in the navigation workspace and my_yolo_package in the Python 3.10 workspace. Source each workspace in its respective shell. The perception environment requires google-genai, Pydantic 2, Pillow and OpenCV with TrackerNano. Supply GEMINI_API_KEY in that shell.</p>
+<pre>ros2 launch navigation_package launch_all.launch.py gemini_collection:=true
+# In the Python 3.10 perception environment
+ros2 launch my_yolo_package collection.launch.py enable_yolo_fallback:=false</pre>
+<p>Collection subscribes to /image_raw and /image_depth with identical capture timestamps. Reuse the updated OAK publisher if already running. For a fresh bringup with no camera process, add start_camera:=true. Run only one perception pipeline to avoid competing detection and arm-coordinate publishers. Use the existing arm launch separately. The collection launch replaces the legacy camera/inference/visualizer launch. The navigation flag disables the legacy approach controller so it cannot compete for velocity or pickup commands. Set enable_yolo_fallback:=true to allow local inference after Gemini errors exhaust retries. An empty successful Gemini response resumes exploration.</p>
+<p>The initial scan interval is 15 seconds and the initial tracker threshold is 0.65. Hardware calibration, motion, API latency and pickup still require bench verification.</p>

@@ -5,6 +5,9 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from ament_index_python.packages import get_package_share_directory
 import os
 from launch.actions import IncludeLaunchDescription, TimerAction, ExecuteProcess, RegisterEventHandler
+from launch.conditions import UnlessCondition
+from launch.substitutions import LaunchConfiguration
+from launch.actions import DeclareLaunchArgument
 from launch.event_handlers import OnProcessStart
 
 def generate_launch_description():
@@ -25,7 +28,9 @@ def generate_launch_description():
     control = Node(
         package='robot_ctrl_package',
         executable='control_node',
-        name='control'
+        name='control',
+        # The Gemini coordinator commands the base during collection.
+        condition=UnlessCondition(LaunchConfiguration('gemini_collection'))
     )
 
     delayed_control = TimerAction(period=30.0, actions=[control])
@@ -41,6 +46,7 @@ def generate_launch_description():
 #    delayed_arm = TimerAction(period=45.0, actions=[arm])
 
     return LaunchDescription([
+        DeclareLaunchArgument("gemini_collection", default_value="false"),
         imu,
         hardware,
         localization,

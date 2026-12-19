@@ -178,6 +178,8 @@ public:
                 10
             );
 
+        collection_paused_pub_ = create_publisher<std_msgs::msg::Bool>("collection_nav_paused", 1);
+
         tf_buffer_ =
             std::make_unique<tf2_ros::Buffer>(
                 get_clock()
@@ -282,6 +284,7 @@ private:
     rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr
         exploration_active_pub_;
 
+    rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr collection_paused_pub_;
     rclcpp::TimerBase::SharedPtr timer_;
 
     rclcpp_action::Client<NavigateToPose>::SharedPtr
@@ -1927,6 +1930,12 @@ private:
 
     void MainLoop()
     {
+        // A cancellation request can precede goal acceptance or its terminal result.
+        // Grant collection ownership only once the outstanding goal has cleared.
+        std_msgs::msg::Bool paused;
+        paused.data = navigation_interrupted_ && !goal_active_;
+        collection_paused_pub_->publish(paused);
+
         // Keep the control node synchronized with the current owner of /cmd_vel.
         PublishExplorationActive(exploration_active_);
 
